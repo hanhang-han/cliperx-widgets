@@ -1,0 +1,68 @@
+{
+  "id": "com.cliperx.text-stats",
+  "name": "文字工作台",
+  "version": "0.1.0",
+  "apiVersion": 5,
+  "author": "CliperX",
+  "description": "输入文字，按选项清理和转换，查看字数统计并复制结果。",
+  "license": "MIT",
+  "symbol": "text.alignleft",
+  "sizes": [
+    "small",
+    "wide"
+  ],
+  "refreshSeconds": 60,
+  "permissions": {
+    "network": [],
+    "openURL": false,
+    "clipboardWrite": true,
+    "systemMetrics": false
+  },
+  "settings": [
+    {
+      "key": "text",
+      "title": "原文",
+      "default": "",
+      "type": "multiline",
+      "placeholder": "输入或粘贴需要整理的文字…"
+    },
+    {
+      "key": "letterCase",
+      "title": "大小写",
+      "default": "keep",
+      "type": "select",
+      "options": [
+        {
+          "value": "keep",
+          "title": "保持原样"
+        },
+        {
+          "value": "upper",
+          "title": "大写"
+        },
+        {
+          "value": "lower",
+          "title": "小写"
+        }
+      ]
+    },
+    {
+      "key": "trim",
+      "title": "清理空格",
+      "default": "true",
+      "type": "toggle"
+    },
+    {
+      "key": "limit",
+      "title": "字符上限",
+      "default": "500",
+      "type": "number",
+      "min": 1,
+      "max": 500
+    }
+  ],
+  "presentation": {
+    "card": "standard",
+    "workspace": "tool"
+  }
+}

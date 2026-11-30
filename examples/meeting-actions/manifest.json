@@ -1,0 +1,61 @@
+{
+  "id": "com.cliperx.meeting-actions",
+  "name": "会议行动项",
+  "version": "0.1.0",
+  "apiVersion": 5,
+  "author": "CliperX",
+  "description": "将选择的会议文字整理为负责人、行动项和截止时间，使用安装者自己的模型配置。",
+  "license": "MIT",
+  "symbol": "checklist",
+  "sizes": [
+    "small",
+    "wide"
+  ],
+  "refreshSeconds": 30,
+  "permissions": {
+    "contextPreparation": true
+  },
+  "presentation": {
+    "card": "standard",
+    "workspace": "context"
+  },
+  "settings": [],
+  "task": {
+    "execution": "model",
+    "input": {
+      "types": [
+        "text"
+      ],
+      "minItems": 1,
+      "maxItems": 12
+    },
+    "parameters": [
+      {
+        "key": "language",
+        "title": "输出语言",
+        "default": "中文",
+        "type": "select",
+        "options": [
+          {
+            "value": "中文",
+            "title": "中文"
+          },
+          {
+            "value": "English",
+            "title": "English"
+          }
+        ]
+      },
+      {
+        "key": "includeQuestions",
+        "title": "列出待确认事项",
+        "default": "true",
+        "type": "toggle"
+      }
+    ],
+    "prompt": "使用 {{parameters.language}} 整理本次会议材料，以 Markdown 表格列出行动项、负责人、截止时间和证据来源。材料未给出的信息标为待确认，不得编造。是否列出待确认事项：{{parameters.includeQuestions}}。补充要求：{{question}}",
+    "output": {
+      "format": "markdown"
+    }
+  }
+}

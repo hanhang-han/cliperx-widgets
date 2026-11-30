@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>方向 C｜判断叙事</title>
+<!--
+  方向 C「判断叙事」
+  主张：先说结论再说证据——三条判断按严重度排下来，字号随严重度递减；
+  数字与刻度只是判断的注解，进程排行缩进挂在「内存偏高」之下。
+  仅使用：竖向堆叠 / 横向排列 / 文本 / 分段与连续进度条 / 排行列表 / 分隔线 / 空白。
+-->
+<style>
+  :root{
+    --page:#08080a; --panel:#101012;
+    --text:#f5f5f7; --text2:#98989d;
+    --blue:#0a84ff; --orange:#ff9f0a;
+    --line:rgba(245,245,247,0.09); --track:rgba(245,245,247,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{-webkit-font-smoothing:antialiased;}
+  body{
+    min-height:100vh; background:var(--page); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; padding:48px 16px;
+  }
+  .claim{width:420px; font-size:12px; line-height:1.65; color:#8e8e93;}
+  .claim b{color:var(--text); font-weight:600;}
+  .panel{
+    width:420px; height:600px; background:var(--panel);
+    border:1px solid rgba(245,245,247,0.14);
+    padding:26px 24px 22px;
+    display:flex; flex-direction:column;
+  }
+  .row{display:flex;}
+  .spacer{flex:1;}
+  .micro{font-size:11px; line-height:14px; font-weight:500; color:var(--text2);}
+  .hr{height:1px; background:var(--line);}
+
+  /* 判断：编号挂在左侧页边，正文统一缩进 */
+  .finding{margin-top:26px;}
+  .vrow{display:flex; align-items:baseline;}
+  .vidx{width:22px; flex:none; font-size:10px; line-height:15px; font-weight:500; color:var(--text2);}
+  .vtext{flex:1; min-width:0;}
+  .vnum{text-align:right;}
+  .vbody{margin-left:22px;}
+
+  .t1{font-size:17px; line-height:21px; font-weight:600;}
+  .n1{font-size:30px; line-height:34px; font-weight:600;}
+  .t2{font-size:15px; line-height:19px; font-weight:600;}
+  .n2{font-size:22px; line-height:26px; font-weight:600;}
+  .used{font-size:10px; line-height:14px; font-weight:500; color:var(--text2); margin-left:5px;}
+  .t3{font-size:13px; line-height:17px; font-weight:500; color:var(--text2);}
+  .n3{font-size:15px; line-height:19px; font-weight:500; color:var(--text2);}
+  .warn{color:var(--orange);}
+
+  .evidence{font-size:11px; line-height:15px; color:var(--text2); margin-top:6px;}
+  .segbar{display:flex; gap:2px; margin-top:10px;}
+  .seg{flex:1; height:8px; background:var(--track);}
+  .seg.on-blue{background:var(--blue);}
+  .seg.on-orange{background:var(--orange);}
+
+  /* 证据：缩进在判断之下的排行 */
+  .ranklabel{margin-top:16px;}
+  .rank{margin-top:8px;}
+  .ritem{margin-top:11px;}
+  .rrow{display:flex; align-items:baseline;}
+  .ri{width:16px; font-size:10px; line-height:15px; font-weight:500; color:var(--text2);}
+  .rn{flex:1; min-width:0; font-size:12px; line-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .rv{font-size:12px; line-height:16px; font-weight:500;}
+  .rbar{height:2px; background:var(--track); margin:6px 0 0 16px;}
+  .rbar i{display:block; height:100%; background:var(--blue);}
+
+  /* 体征：一行口述式的收尾 */
+  .vitals{margin-top:14px;}
+  .vitaltext{font-size:12px; line-height:17px; color:var(--text2); margin-top:6px;}
+</style>
+</head>
+<body>
+  <div class="claim"><b>方向 C｜判断叙事</b>　先说结论再说证据——三条判断按严重度排下来，数字与刻度只是判断的注解，进程排行缩进挂在「内存偏高」之下。</div>
+
+  <div class="panel">
+    <div class="micro">结论</div>
+
+    <!-- 01 主判断：内存，证据紧跟其后 -->
+    <div class="finding">
+      <div class="vrow">
+        <span class="vidx">01</span>
+        <span class="vtext t1">内存<span class="warn">偏高</span></span>
+        <span class="vnum n1">79%</span>
+      </div>
+      <div class="vbody">
+        <div class="segbar">
+          <span class="seg on-orange"></span><span class="seg on-orange"></span><span class="seg on-orange"></span><span class="seg on-orange"></span><span class="seg on-orange"></span>
+          <span class="seg on-orange"></span><span class="seg on-orange"></span><span class="seg on-orange"></span><span class="seg on-orange"></span><span class="seg on-orange"></span>
+          <span class="seg on-orange"></span><span class="seg on-orange"></span><span class="seg on-orange"></span><span class="seg on-orange"></span><span class="seg on-orange"></span>
+          <span class="seg on-orange"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+        </div>
+        <div class="ranklabel micro">占用排行</div>
+        <div class="rank">
+          <div class="ritem">
+            <div class="rrow"><span class="ri">1</span><span class="rn">Claude Helper (Renderer)</span><span class="rv">0.6 GB</span></div>
+            <div class="rbar"><i style="width:100%"></i></div>
+          </div>
+          <div class="ritem">
+            <div class="rrow"><span class="ri">2</span><span class="rn">claude</span><span class="rv">0.4 GB</span></div>
+            <div class="rbar"><i style="width:67%"></i></div>
+          </div>
+          <div class="ritem">
+            <div class="rrow"><span class="ri">3</span><span class="rn">pycharm</span><span class="rv">0.2 GB</span></div>
+            <div class="rbar"><i style="width:33%"></i></div>
+          </div>
+          <div class="ritem">
+            <div class="rrow"><span class="ri">4</span><span class="rn">ClipNote</span><span class="rv">0.2 GB</span></div>
+            <div class="rbar"><i style="width:33%"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hr" style="margin-top:26px;"></div>
+
+    <!-- 02 次判断：磁盘 -->
+    <div class="finding">
+      <div class="vrow">
+        <span class="vidx">02</span>
+        <span class="vtext t2">磁盘余量偏紧</span>
+        <span class="vnum n2">85%<span class="used">已用</span></span>
+      </div>
+      <div class="vbody">
+        <div class="evidence">460.4 GB 总量中剩 67.9 GB</div>
+        <div class="segbar">
+          <span class="seg on-blue"></span><span class="seg on-blue"></span><span class="seg on-blue"></span><span class="seg on-blue"></span><span class="seg on-blue"></span>
+          <span class="seg on-blue"></span><span class="seg on-blue"></span><span class="seg on-blue"></span><span class="seg on-blue"></span><span class="seg on-blue"></span>
+          <span class="seg on-blue"></span><span class="seg on-blue"></span><span class="seg on-blue"></span><span class="seg on-blue"></span><span class="seg on-blue"></span>
+          <span class="seg on-blue"></span><span class="seg on-blue"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hr" style="margin-top:26px;"></div>
+
+    <!-- 03 无事发生，就小声说 -->
+    <div class="finding">
+      <div class="vrow">
+        <span class="vidx">03</span>
+        <span class="vtext t3">CPU 正常</span>
+        <span class="vnum n3">45%</span>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="hr"></div>
+    <div class="vitals">
+      <div class="micro">体征</div>
+      <div class="vitaltext">机身 65°C，GPU 占用 11%，热压正常。</div>
+    </div>
+  </div>
+</body>
+</html>

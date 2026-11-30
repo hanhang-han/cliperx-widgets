@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>随手记</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <form id="note-form">
+      <label for="draft">记下一点想法</label>
+      <textarea id="draft" maxlength="4000" placeholder="从这里开始写…" aria-describedby="status"></textarea>
+      <div class="save-row">
+        <p id="status" role="status" aria-live="polite">正在读取…</p>
+        <button id="retry" class="retry" type="button" hidden>重试读取</button>
+        <button id="save" type="submit" disabled>保存</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

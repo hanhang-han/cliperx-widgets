@@ -1,0 +1,50 @@
+{
+  "id": "com.hanhang.systemstatus",
+  "name": "电脑状态",
+  "version": "0.1.0",
+  "apiVersion": 13,
+  "author": "hanhang",
+  "description": "一眼看内存压力，点开看谁在吃内存、磁盘还剩多少。",
+  "license": "MIT",
+  "symbol": "memorychip",
+  "sizes": [
+    "small",
+    "wide"
+  ],
+  "refreshSeconds": 30,
+  "subscriptions": [
+    "metrics"
+  ],
+  "permissions": {
+    "systemMetrics": true,
+    "metrics": [
+      "temperature",
+      "batteryHealth",
+      "thermal",
+      "gpu",
+      "load"
+    ],
+    "processSummary": true
+  },
+  "settings": [],
+  "appearance": {
+    "icon": "memorychip",
+    "iconSource": "symbol",
+    "background": "theme",
+    "foreground": "automatic",
+    "font": "system",
+    "textSize": "medium",
+    "weight": "semibold",
+    "layout": "standard",
+    "animation": "numeric"
+  },
+  "presentation": {
+    "card": "standard",
+    "workspace": "app",
+    "workspaceHeight": 600,
+    "popover": true,
+    "popoverWidth": 420,
+    "popoverHeight": 600,
+    "multipleInstances": false
+  }
+}

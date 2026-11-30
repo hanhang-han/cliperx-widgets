@@ -1,0 +1,78 @@
+{
+  "version": "0.1.0",
+  "apiVersion": 17,
+  "author": "CliperX",
+  "license": "MIT",
+  "symbol": "text.bubble",
+  "sizes": [
+    "small",
+    "wide"
+  ],
+  "refreshSeconds": 3600,
+  "permissions": {
+    "modelGeneration": true
+  },
+  "presentation": {
+    "card": "standard",
+    "workspace": "app",
+    "popover": true,
+    "popoverWidth": 640,
+    "popoverHeight": 600
+  },
+  "settings": [],
+  "id": "com.cliperx.example.daily-summary",
+  "name": "每日总结开发样例",
+  "description": "API17：用户材料、显式绑定模型、每日计划和仅更新状态的任务回执。",
+  "platform": {
+    "datasets": [
+      {
+        "id": "summaries",
+        "title": "外部总结记录",
+        "recordSchema": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "summary": {
+              "type": "string",
+              "maxLength": 30000
+            }
+          },
+          "required": [
+            "date",
+            "summary"
+          ],
+          "additionalProperties": false
+        },
+        "maxRecords": 1000
+      }
+    ],
+    "operations": [
+      {
+        "id": "summarize",
+        "title": "生成每日总结",
+        "eventID": "dailySummary",
+        "origins": [
+          "user",
+          "schedule",
+          "agent"
+        ],
+        "effects": [
+          "model.request"
+        ]
+      }
+    ],
+    "schedules": [
+      {
+        "id": "daily",
+        "title": "每日总结",
+        "operationID": "summarize",
+        "hour": 21,
+        "minute": 0,
+        "timeZone": "Asia/Shanghai"
+      }
+    ]
+  }
+}

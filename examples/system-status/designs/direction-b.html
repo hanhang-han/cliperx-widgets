@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>方向 B｜编辑式</title>
+<!--
+  方向 B「编辑式」
+  主张：只让内存 79% 独占版面，其余数据退成旁注、规格表和一张清单；
+  分组靠字号落差与细线，不靠小节标题。
+  仅使用：竖向堆叠 / 横向排列 / 两栏分割 / 文本 / 连续进度条 / 排行列表 / 分隔线 / 空白。
+-->
+<style>
+  :root{
+    --page:#08080a; --panel:#101012;
+    --text:#f5f5f7; --text2:#98989d;
+    --blue:#0a84ff; --orange:#ff9f0a;
+    --line:rgba(245,245,247,0.09); --track:rgba(245,245,247,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{-webkit-font-smoothing:antialiased;}
+  body{
+    min-height:100vh; background:var(--page); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; padding:48px 16px;
+  }
+  .claim{width:420px; font-size:12px; line-height:1.65; color:#8e8e93;}
+  .claim b{color:var(--text); font-weight:600;}
+  .panel{
+    width:420px; height:600px; background:var(--panel);
+    border:1px solid rgba(245,245,247,0.14);
+    padding:26px 28px 22px;
+    display:flex; flex-direction:column;
+  }
+  .row{display:flex;}
+  .spacer{flex:1;}
+  .micro{font-size:11px; line-height:14px; font-weight:500; color:var(--text2);}
+  .hr{height:1px; background:var(--line);}
+
+  /* 主角：79% 与右侧的次要读数 */
+  .hero{display:flex; gap:24px; align-items:flex-start;}
+  .hero-main{flex:1; min-width:0;}
+  .bigrow{display:flex; align-items:baseline; margin-top:8px;}
+  .bignum{font-size:40px; line-height:44px; font-weight:600;}
+  .bigunit{font-size:16px; line-height:20px; font-weight:500; color:var(--text2); margin-left:1px;}
+  .verdict{font-size:12px; line-height:16px; font-weight:600; color:var(--orange); margin-left:10px;}
+  .hero-note{width:104px; display:flex; flex-direction:column; gap:15px;}
+  .sideval{font-size:18px; line-height:22px; font-weight:500; margin-top:3px;}
+  .herobar{height:6px; margin-top:18px;}
+  .herobar i{display:block; height:100%; background:var(--orange);}
+
+  /* 磁盘容量：两栏规格带 */
+  .table{margin-top:38px;}
+  .trow{display:flex; padding:11px 0;}
+  .tcell{flex:1; display:flex; flex-direction:column; gap:3px;}
+  .tl{font-size:11px; line-height:14px; font-weight:500; color:var(--text2);}
+  .tv{font-size:15px; line-height:19px; font-weight:500;}
+
+  /* 清单：序号 / 名称 / 数值，行间只用细线 */
+  .phead{display:flex; align-items:baseline; margin-top:38px;}
+  .ledger{margin-top:8px;}
+  .lrow{display:flex; align-items:baseline; padding:11px 0;}
+  .lidx{width:24px; font-size:10px; line-height:15px; font-weight:500; color:var(--text2);}
+  .lname{flex:1; min-width:0; font-size:13px; line-height:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .lval{font-size:15px; line-height:19px; font-weight:500;}
+
+  /* 设备：一条版权行式的收尾 */
+  .colophon{margin-top:14px;}
+  .devline{display:flex; gap:20px; margin-top:7px;}
+  .dvi{display:flex; align-items:baseline; gap:5px;}
+  .dl{font-size:11px; line-height:14px; font-weight:500; color:var(--text2);}
+  .dvv{font-size:12px; line-height:16px; font-weight:500;}
+</style>
+</head>
+<body>
+  <div class="claim"><b>方向 B｜编辑式</b>　只让内存 79% 独占版面，其余数据退成旁注、规格表和一张清单；分组靠字号落差与细线，不靠小节标题。</div>
+
+  <div class="panel">
+    <!-- 主角与旁注 -->
+    <div class="hero">
+      <div class="hero-main">
+        <div class="micro">内存</div>
+        <div class="bigrow">
+          <span class="bignum">79</span><span class="bigunit">%</span><span class="verdict">偏高</span>
+        </div>
+      </div>
+      <div class="hero-note">
+        <div class="side">
+          <div class="micro">磁盘</div>
+          <div class="sideval">85%</div>
+        </div>
+        <div class="side">
+          <div class="micro">CPU</div>
+          <div class="sideval">45%</div>
+        </div>
+      </div>
+    </div>
+    <div class="herobar"><i style="width:79%"></i></div>
+
+    <!-- 磁盘容量：只留绝对量，百分比已经在右栏 -->
+    <div class="table">
+      <div class="hr"></div>
+      <div class="trow">
+        <div class="tcell"><span class="tl">磁盘总量</span><span class="tv">460.4 GB</span></div>
+        <div class="tcell"><span class="tl">磁盘可用</span><span class="tv">67.9 GB</span></div>
+      </div>
+      <div class="hr"></div>
+    </div>
+
+    <!-- 清单 -->
+    <div class="phead">
+      <span class="micro">内存占用</span>
+      <span class="spacer"></span>
+      <span class="micro">前 4 位</span>
+    </div>
+    <div class="ledger">
+      <div class="hr"></div>
+      <div class="lrow"><span class="lidx">01</span><span class="lname">Claude Helper (Renderer)</span><span class="lval">0.6 GB</span></div>
+      <div class="hr"></div>
+      <div class="lrow"><span class="lidx">02</span><span class="lname">claude</span><span class="lval">0.4 GB</span></div>
+      <div class="hr"></div>
+      <div class="lrow"><span class="lidx">03</span><span class="lname">pycharm</span><span class="lval">0.2 GB</span></div>
+      <div class="hr"></div>
+      <div class="lrow"><span class="lidx">04</span><span class="lname">ClipNote</span><span class="lval">0.2 GB</span></div>
+      <div class="hr"></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- 收尾 -->
+    <div class="hr"></div>
+    <div class="colophon">
+      <span class="micro">设备</span>
+      <div class="devline">
+        <span class="dvi"><span class="dl">温度</span><span class="dvv">65°C</span></span>
+        <span class="dvi"><span class="dl">GPU</span><span class="dvv">11%</span></span>
+        <span class="dvi"><span class="dl">热压</span><span class="dvv">正常</span></span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

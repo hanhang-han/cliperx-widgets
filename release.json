@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "sdkVersion": "0.5.0",
+  "widgetAPI": { "minimum": 1, "maximum": 18 },
+  "channel": "preview",
+  "archiveURL": "https://cliperx.com/downloads/cliperx-widgets-api18.zip",
+  "host": {
+    "version": "4.0.18",
+    "build": "57",
+    "bundleID": "com.clipnote.mac",
+    "downloadURL": "https://update.cliperx.com/CliperX-4.0.18.dmg"
+  }
+}

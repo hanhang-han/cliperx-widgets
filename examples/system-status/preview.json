@@ -1,0 +1,26 @@
+{
+  "now": "2026-11-26T20:00:00Z",
+  "metrics": {
+    "cpuPercent": 23.4,
+    "memoryUsedBytes": 20000000000,
+    "memoryTotalBytes": 34359738368,
+    "diskTotal": 1000204886016,
+    "diskAvailable": 137438953472,
+    "temperatureC": 52,
+    "batteryHealthPercent": 91,
+    "thermalPressure": "nominal",
+    "gpuUsagePercent": 12,
+    "available": ["cpu", "memory", "disk", "temperature", "batteryHealth", "thermal", "gpu"]
+  },
+  "processSummary": {
+    "cpu": [],
+    "memory": [
+      { "pid": 501, "name": "Google Chrome", "cpuPercent": 8.4, "memoryBytes": 4294967296 },
+      { "pid": 733, "name": "Xcode", "cpuPercent": 21.1, "memoryBytes": 3221225472 },
+      { "pid": 812, "name": "灵剪", "cpuPercent": 2.3, "memoryBytes": 1073741824 },
+      { "pid": 655, "name": "Figma", "cpuPercent": 1.2, "memoryBytes": 1879048192 },
+      { "pid": 322, "name": "WindowServer", "cpuPercent": 5.6, "memoryBytes": 858993459 },
+      { "pid": 901, "name": "Slack", "cpuPercent": 0.8, "memoryBytes": 644245094 }
+    ]
+  }
+}

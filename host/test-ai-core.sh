@@ -15,6 +15,7 @@ xcrun swiftc -parse-as-library -module-cache-path "$widget_tests/module-cache" \
   "$widget_repo/host/integration/WorkshopAICore.swift" \
   "$widget_repo/host/integration/WorkshopConversationContent.swift" \
   "$widget_repo/host/integration/WorkshopTextProcessing.swift" \
+  "$widget_repo/host/integration/IslandLayoutEngine.swift" \
   "$widget_repo/host/integration/IslandAIWorkspace.swift" \
   "$widget_repo/tests/native-selection-smoke.swift" -o "$widget_tests/selection-smoke"
 "$widget_tests/selection-smoke" "$widget_tests/drafts"

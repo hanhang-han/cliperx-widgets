@@ -1,0 +1,18 @@
+{
+  "id": "com.cliperx.example.foundation-list",
+  "name": "可编辑列表样例",
+  "version": "1.0.0",
+  "apiVersion": 16,
+  "author": "CliperX",
+  "description": "API 16 技术样例：单行 Enter 提交、列表选择、完成切换和本机状态恢复。",
+  "license": "MIT",
+  "symbol": "checklist",
+  "sizes": ["small", "wide"],
+  "refreshSeconds": 3600,
+  "permissions": { "network": [] },
+  "appearance": { "background": "solid", "color": "#E8EEE7", "foreground": "dark", "font": "system", "layout": "value" },
+  "presentation": {
+    "card": "standard", "workspace": "app", "workspaceHeight": 500,
+    "popover": true, "popoverWidth": 580, "popoverHeight": 560
+  }
+}

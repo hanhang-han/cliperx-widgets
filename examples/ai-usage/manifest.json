@@ -1,8 +1,8 @@
 {
   "id": "com.cliperx.ai-usage",
   "name": "AI 用量",
-  "version": "0.2.0",
-  "apiVersion": 2,
+  "version": "0.3.0",
+  "apiVersion": 5,
   "author": "CliperX",
   "description": "通过本机 CodexBar 查看 Codex 或 Claude 用量、额度窗口和重置时间。",
   "license": "MIT",
@@ -23,7 +23,18 @@
     {
       "key": "provider",
       "title": "服务（codex / claude）",
-      "default": "codex"
+      "default": "codex",
+      "type": "select",
+      "options": [
+        {
+          "value": "codex",
+          "title": "Codex"
+        },
+        {
+          "value": "claude",
+          "title": "Claude"
+        }
+      ]
     }
   ]
 }

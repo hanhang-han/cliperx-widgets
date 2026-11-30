@@ -4,6 +4,34 @@ import Foundation
 import SwiftUI
 
 private enum IslandAIPhase: String, Codable { case working, complete, failed, stopped }
+
+struct IslandAICompactActivity: Equatable {
+    enum Phase: Int {
+        case failed, complete, running
+
+        var title: String {
+            switch self {
+            case .failed: "处理失败"
+            case .complete: "已完成"
+            case .running: "处理中"
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .failed: "exclamationmark.triangle"
+            case .complete: "checkmark"
+            case .running: "circle.dotted"
+            }
+        }
+    }
+
+    let id: UUID
+    let mode: IslandAIMode
+    let title: String
+    let phase: Phase
+    let startedAt: Date
+}
 enum IslandAIMode: String, Codable, Hashable { case context, text }
 
 struct IslandAIAttachment: Codable, Identifiable {
@@ -54,6 +82,7 @@ private struct IslandAIDraft: Codable {
     var selected: [UUID] = []
     var question = ""
     var target = "codex"
+    var useMCP: Bool? = nil
     var action: String = "rewrite"
     var instruction = ""
     var budget = 4096
@@ -106,6 +135,28 @@ final class IslandAISession: ObservableObject {
     private var historyGeneration = UUID()
     private var job: Task<Void, Never>?
     private var generation = UUID()
+
+    private var compactRunStartedAt: Date?
+
+    fileprivate var compactActivity: IslandAICompactActivity? {
+        guard let startedAt = compactRunStartedAt else { return nil }
+        let phase = mode == .text ? currentResult?.phase : turns.last?.phase
+        let status: IslandAICompactActivity.Phase
+        switch phase {
+        case .working: status = .running
+        case .complete: status = .complete
+        case .failed: status = .failed
+        case .stopped, nil: return nil
+        }
+        let title = taskName.isEmpty ? (mode == .text ? "文本处理" : "AI 上下文") : taskName
+        return .init(id: id, mode: mode, title: title, phase: status, startedAt: startedAt)
+    }
+
+    fileprivate func markCompactResultViewed() {
+        if compactActivity?.phase == .complete || compactActivity?.phase == .failed {
+            compactRunStartedAt = nil
+        }
+    }
     private let file: URL
     private let saveQueue = DispatchQueue(label: "com.cliperx.context-draft", qos: .utility)
     private var saveWork: DispatchWorkItem?
@@ -137,6 +188,7 @@ final class IslandAISession: ObservableObject {
         if let data = try? Data(contentsOf: file), data.count <= 2_097_152, let saved = try? JSONDecoder().decode(IslandAIDraft.self, from: data) {
             selected = Array(saved.selected.prefix(20))
             question = saved.question
+            useMCP = saved.useMCP ?? false
             target = ["lingjian", "codex", "apple", "compatible"].contains(saved.target) ? saved.target : "lingjian"
             action = WorkshopTextTransform(rawValue: saved.action) ?? .rewrite
             instruction = saved.instruction
@@ -194,11 +246,13 @@ final class IslandAISession: ObservableObject {
         guard taskDefinition != definition || taskName != name else { return }
         if busy { stop() }
         taskDefinition = definition
+        if definition?.execution == "model", target == "codex" { target = "lingjian" }
         taskName = name
         taskParameters = Dictionary(uniqueKeysWithValues: (definition?.parameters ?? []).map {
             ($0.key, taskParameters[$0.key] ?? $0.defaultValue)
         })
     }
+    var usesModelTask: Bool { taskDefinition?.execution == "model" }
     var taskValidationMessage: String? {
         guard !busy, let task = taskDefinition else { return nil }
         guard materials.count >= task.input.minItems else { return "请选择至少 \(task.input.minItems) 条材料。" }
@@ -341,7 +395,7 @@ final class IslandAISession: ObservableObject {
     func remove(_ id: UUID) { cachedPack = nil; selected.removeAll { $0 == id }; materials.removeAll { $0.id == id }; unavailable = selected.count - materials.count; updateContextEstimate(); changed() }
     func clearSelection() { cachedPack = nil; selected = []; materials = []; unavailable = 0; notice = ""; updateContextEstimate(); changed() }
     private var draft: IslandAIDraft {
-        IslandAIDraft(selected: selected, question: question, target: target, action: action.rawValue,
+        IslandAIDraft(selected: selected, question: question, target: target, useMCP: useMCP, action: action.rawValue,
                       instruction: instruction, budget: budget, turns: Array(turns.suffix(6)), results: results,
                       threadID: threadID, conversation: conversation, translationLanguage: translationLanguage.rawValue,
                       textPreferencesVersion: mode == .text ? 2 : nil,
@@ -374,12 +428,13 @@ final class IslandAISession: ObservableObject {
         saveQueue.asyncAfter(deadline: .now() + 0.25, execute: work)
         IslandAIWorkspace.shared.reflow()
     }
-    func flushDraft() {
+    @discardableResult
+    func flushDraft() -> Bool {
         saveGeneration = UUID()
         saveWork?.cancel()
         let draft = draft, file = file
-        do { try saveQueue.sync { try Self.write(draft, to: file) } }
-        catch { notice = "草稿保存失败，当前内容仍在内存中。" }
+        do { try saveQueue.sync { try Self.write(draft, to: file) }; return true }
+        catch { notice = "草稿保存失败，当前内容仍在内存中。"; return false }
     }
     func saveModel() {
         UserDefaults.standard.set(endpoint.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "CliperX.widgetModel.endpoint")
@@ -432,6 +487,7 @@ final class IslandAISession: ObservableObject {
         }
     }
     func stop() {
+        compactRunStartedAt = nil
         generation = UUID()
         job?.cancel(); job = nil; busy = false; activity = "已停止"
         for index in turns.indices where turns[index].phase == .working { turns[index].phase = .stopped; turns[index].error = "已停止，可重新发送。" }
@@ -461,6 +517,7 @@ final class IslandAISession: ObservableObject {
         do { question = try questionOverride ?? taskDefinition?.render(parameters: taskParameters, question: originalQuestion) ?? originalQuestion }
         catch { notice = error.localizedDescription; changed(); return }
         let materials = materials, budget = budget, useMCP = useMCP, conversation = conversation
+        let modelTask = usesModelTask, modelConfiguration = configuration()
         let earlierSources = (turns.reversed().map(\.answerSources) + historyMessages.reversed().map(\.sources))
             .reduce([]) { WorkshopConversationContext.merging($0, $1) }
         let token = UUID(); generation = token
@@ -469,7 +526,8 @@ final class IslandAISession: ObservableObject {
                                 taskQuestion: taskDefinition == nil ? nil : question)
         historyJob?.cancel(); historyGeneration = UUID(); loadingHistory = false
         IslandWorkspaceState.shared.clipboardExpanded = false
-        busy = true; notice = ""; activity = "正在连接 Codex…"; turns.append(turn)
+        compactRunStartedAt = .now
+        busy = true; notice = ""; activity = modelTask ? "正在连接模型…" : "正在连接 Codex…"; turns.append(turn)
         self.question = ""; selected = []; self.materials = []; cachedPack = nil; updateContextEstimate(); changed()
         job = Task { @MainActor [weak self] in
             guard let self else { return }
@@ -479,6 +537,21 @@ final class IslandAISession: ObservableObject {
                 if self.generation == token { self.busy = false; self.job = nil; self.activity = ""; self.changed() }
             }
             do {
+                if modelTask {
+                    let pack = WorkshopContextComposer.compose(task: "", materials: materials, budget: budget)
+                    guard let index = self.turns.firstIndex(where: { $0.id == turn.id }) else { return }
+                    self.turns[index].sources = WorkshopConversationContext.merging(pack.references, earlierSources)
+                    let history = self.turns.dropLast().suffix(3).map { "用户：" + $0.question + "\n回答：" + String($0.answer.prefix(4000)) }.joined(separator: "\n\n")
+                    let input = (history.isEmpty ? "" : "此前对话\n" + history + "\n\n本次材料\n") + (pack.text.isEmpty ? "本次未附加材料。" : pack.text)
+                    let answer = try await modelConfiguration.generate(action: .custom, input: input, instruction: question) { [weak self] answer in
+                        guard let self, self.generation == token, let index = self.turns.firstIndex(where: { $0.id == turn.id }) else { return }
+                        self.turns[index].answer = answer
+                    }
+                    try Task.checkCancellation()
+                    guard self.generation == token, let index = self.turns.firstIndex(where: { $0.id == turn.id }) else { return }
+                    self.turns[index].answer = answer; self.turns[index].phase = .complete
+                    return
+                }
                 let mcp = useMCP ? try await access.open() : nil
                 let input = try await Task.detached(priority: .userInitiated) {
                     try WorkshopContextInput.make(question: question, materials: materials, budget: budget, useMCP: useMCP)
@@ -528,6 +601,7 @@ final class IslandAISession: ObservableObject {
         selectText(material, force: true)
     }
     func textPreferencesChanged() {
+        if mode == .context { changed(); return }
         guard mode == .text else { return }
         saveModel()
         if let id = selected.first, let material = try? ClipboardLibrary.shared.widgetContextMaterial(id: id) {
@@ -573,6 +647,7 @@ final class IslandAISession: ObservableObject {
             }
             resultID = original.id
             notice = ""
+            compactRunStartedAt = .now
             var result = IslandAITextResult(id: original.id, title: original.title, original: original.content)
             result.cacheKey = request.cacheKey
             if !force, let cached = textCache[request.cacheKey] {
@@ -594,8 +669,12 @@ final class IslandAISession: ObservableObject {
                 }
                 do {
                     try Task.checkCancellation()
+                    var nextDisplay = ContinuousClock.now
                     let output = try await configuration.generate(action: request.action, input: request.input, instruction: request.instruction) { [weak self] output in
                         guard let self, self.generation == token, self.results.first?.isWorking == true else { return }
+                        let now = ContinuousClock.now
+                        guard now >= nextDisplay else { return }
+                        nextDisplay = now + .milliseconds(50)
                         self.results[0].output = String(output.prefix(20000))
                     }
                     try Task.checkCancellation()
@@ -647,10 +726,11 @@ final class IslandAIWorkspace: ObservableObject {
     @Published private(set) var isCollapsed = false
     @Published private(set) var revision = 0
     @Published private(set) var citationReveal: WorkshopCitationReveal?
+    @Published private(set) var compactActivity: IslandAICompactActivity?
     private var sessions: [String: IslandAISession] = [:]
     private let draftDirectory: URL?
     private var layoutSignature = ""
-    private var presentedPopover: (id: UUID, dismiss: () -> Void)?
+    private var presentedPopover: (id: UUID, forwardsEscapeToIsland: Bool, dismiss: () -> Void)?
     private var selectionObserver: AnyCancellable?
     init(draftDirectory: URL? = nil) { self.draftDirectory = draftDirectory }
     var isActive: Bool { active != nil && !isCollapsed }
@@ -683,12 +763,16 @@ final class IslandAIWorkspace: ObservableObject {
     func selectMaterials(for session: IslandAISession?) {
         selectionObserver = nil
         selection = session
-        selectionObserver = session?.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
+        if let session {
+            selectionObserver = session.$selected.removeDuplicates().map { _ in () }
+                .merge(with: session.$action.removeDuplicates().map { _ in () })
+                .sink { [weak self] _ in self?.objectWillChange.send() }
+        }
     }
     func toggle(id: UUID, mode: IslandAIMode) {
-        IslandAgentWorkspace.shared.hide()
+        AgentService.shared.hide()
         if active?.id == id, active?.mode == mode {
-            if isCollapsed { expand() }
+            exit()
             return
         }
         dismissPresentedPopover()
@@ -701,6 +785,7 @@ final class IslandAIWorkspace: ObservableObject {
             active = session
             isCollapsed = false
         }
+        IslandWorkspaceState.shared.activate(.plugin(instanceID: id, rendererID: mode == .context ? "context" : "text"))
         if mode == .text { IslandWorkspaceState.shared.clipboardExpanded = false }
         IslandWorkspaceState.shared.show(.clipboard)
         reflow()
@@ -719,7 +804,15 @@ final class IslandAIWorkspace: ObservableObject {
         withAnimation(.easeOut(duration: 0.28)) { isCollapsed = false }
         reflow()
     }
-    func presentPopover(id: UUID, dismiss: @escaping () -> Void) { presentedPopover = (id, dismiss) }
+    var hasPresentedPopover: Bool { presentedPopover != nil }
+    var popoverKeepsIslandOnEscape: Bool { presentedPopover?.forwardsEscapeToIsland == false }
+    func presentPopover(id: UUID, forwardsEscapeToIsland: Bool = true, dismiss: @escaping () -> Void) {
+        let previous = presentedPopover
+        presentedPopover = (id, forwardsEscapeToIsland, dismiss)
+        if previous?.id != id { previous?.dismiss() }
+        IslandActivityController.shared.refreshProtection()
+        ClipboardMonitor.shared.reconcileActivityVisibility()
+    }
     @discardableResult
     func revealCitation(_ source: WorkshopContextSource) -> Bool {
         guard let itemID = source.clipboardID else { return false }
@@ -727,14 +820,24 @@ final class IslandAIWorkspace: ObservableObject {
         citationReveal = WorkshopCitationReveal(itemID: itemID, label: source.label)
         return true
     }
-    func clearPopover(id: UUID) { if presentedPopover?.id == id { presentedPopover = nil } }
+    func clearPopover(id: UUID) {
+        if presentedPopover?.id == id {
+            presentedPopover = nil
+            IslandActivityController.shared.refreshProtection()
+            ClipboardMonitor.shared.reconcileActivityVisibility()
+        }
+    }
     @discardableResult func dismissPresentedPopover() -> Bool {
         guard let popover = presentedPopover else { return false }
-        presentedPopover = nil; popover.dismiss(); return true
+        presentedPopover = nil; popover.dismiss()
+        IslandActivityController.shared.refreshProtection()
+        ClipboardMonitor.shared.reconcileActivityVisibility()
+        return true
     }
     func exit() {
         dismissPresentedPopover()
         active?.changed()
+        if let active { IslandWorkspaceState.shared.clearPluginWorkspace(active.mode == .context ? "context" : "text") }
         selectMaterials(for: nil)
         withAnimation(.easeOut(duration: 0.22)) {
             active = nil
@@ -743,7 +846,31 @@ final class IslandAIWorkspace: ObservableObject {
         reflow()
     }
     func flushDrafts() { for session in sessions.values { session.flushDraft() } }
+
+    func openCompactActivity(_ activity: IslandAICompactActivity) {
+        guard sessions.values.contains(where: { $0.id == activity.id && $0.mode == activity.mode }) else { return }
+        IslandWidgetPreferences.shared.locate(activity.id)
+        if active?.id == activity.id, active?.mode == activity.mode {
+            if isCollapsed { expand() }
+        } else { toggle(id: activity.id, mode: activity.mode) }
+        IslandWorkspaceState.shared.show(.clipboard)
+        ClipboardMonitor.shared.transition(to: .expanded)
+    }
+
+    func refreshCompactActivity() {
+        if ClipboardMonitor.shared.islandState == .expanded, !isCollapsed,
+           IslandWorkspaceState.shared.page == .clipboard {
+            active?.markCompactResultViewed()
+        }
+        let featured = sessions.values.compactMap(\.compactActivity).min {
+            if $0.phase != $1.phase { return $0.phase.rawValue < $1.phase.rawValue }
+            return $0.startedAt > $1.startedAt
+        }
+        if compactActivity != featured { compactActivity = featured }
+    }
+
     func reflow() {
+        refreshCompactActivity()
         let screen = AppDelegate.shared?.panel?.screen ?? ScreenHelper.targetScreen()
         let availableHeight = IslandPanelLimits.heightLimit(
             screenHeight: screen?.frame.height ?? 1000,
@@ -757,7 +884,7 @@ final class IslandAIWorkspace: ObservableObject {
         let signature = "\(active?.id.uuidString ?? "")-\(active?.mode.rawValue ?? "")-\(isCollapsed)-\(active?.selected ?? [])-\(active?.action.rawValue ?? "")-\(busySessions)-\(extraHeight)"
         if signature != layoutSignature { layoutSignature = signature; revision += 1 }
         let monitor = ClipboardMonitor.shared
-        let blocksCollapse = isActive || IslandAgentWorkspace.shared.isOpen || PasteQueueService.shared.isOpen
+        let blocksCollapse = isActive || AgentService.shared.isOpen || PasteQueueService.shared.isOpen
             || IslandWorkspaceState.shared.writingPresented || IslandWorkspaceState.shared.page != .clipboard
         if monitor.blockAutoCollapse != blocksCollapse { monitor.blockAutoCollapse = blocksCollapse }
         if monitor.clipboardWritingActive != blocksCollapse { monitor.clipboardWritingActive = blocksCollapse }

@@ -1,0 +1,21 @@
+{
+  "id": "com.cliperx.example.foundation-gallery",
+  "name": "图文与外观样例",
+  "version": "1.0.0",
+  "apiVersion": 16,
+  "author": "CliperX",
+  "description": "API 16 技术样例：包内图片与渐变背景、字体设计、实例状态及顶部卡片默认外观。",
+  "license": "MIT",
+  "symbol": "photo.on.rectangle",
+  "sizes": ["small", "wide"],
+  "refreshSeconds": 3600,
+  "permissions": { "network": [] },
+  "appearance": {
+    "background": "gradient", "color": "#E8EDE2", "secondaryColor": "#F8EFDE",
+    "foreground": "dark", "font": "serif", "layout": "standard"
+  },
+  "presentation": {
+    "card": "standard", "workspace": "app", "workspaceHeight": 500,
+    "popover": true, "popoverWidth": 640, "popoverHeight": 560
+  }
+}

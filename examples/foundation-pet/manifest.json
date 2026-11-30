@@ -1,0 +1,19 @@
+{
+  "id": "com.cliperx.example.foundation-pet",
+  "name": "互动小猫咪样例",
+  "version": "1.0.0",
+  "apiVersion": 16,
+  "author": "CliperX",
+  "description": "API 16 技术样例：随包原创像素图集、原生序列播放、点击互动和独立实例状态。",
+  "license": "MIT",
+  "symbol": "pawprint.fill",
+  "sizes": ["small", "wide"],
+  "refreshSeconds": 3600,
+  "permissions": { "network": [] },
+  "appearance": { "background": "solid", "color": "#F5EADB", "foreground": "dark", "font": "rounded", "layout": "centered" },
+  "settings": [{ "key": "name", "title": "小猫名字", "default": "小橘", "type": "text" }],
+  "presentation": {
+    "card": "standard", "workspace": "app", "workspaceHeight": 470,
+    "popover": true, "popoverWidth": 480, "popoverHeight": 540
+  }
+}

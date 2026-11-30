@@ -1,4 +1,4 @@
 interface:
   display_name: "灵剪组件开发"
-  short_description: "开发、预览、打包灵剪社区组件并发布到 GitHub 工坊"
-  default_prompt: "使用 $cliperx-widget-development 开发并验证一个灵剪社区组件，按我的要求发布到工坊。"
+  short_description: "开发原生或 Web 灵剪小应用，按用户安排完成实现、打包与验收交接"
+  default_prompt: "使用 $cliperx-widget-development，按我的需求和协作安排开发或修改灵剪组件，选择目标宿主支持的原生或 Web 运行方式并完成打包交付，明确检查结果与待手测项目。"

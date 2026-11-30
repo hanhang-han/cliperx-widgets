@@ -1,0 +1,9 @@
+{
+  "category": "productivity",
+  "tags": [
+    "文字",
+    "本地工具"
+  ],
+  "readme": "输入文字，按选项清理和转换，查看字数统计并复制结果。",
+  "minAppVersion": "4.0.16"
+}

@@ -1,0 +1,1459 @@
+{
+  "schemaVersion": 1,
+  "coverage": "listed-only",
+  "widgetAPI": {
+    "minimum": 1,
+    "maximum": 18
+  },
+  "capabilities": [
+    {
+      "id": "ui.surface",
+      "revision": 1,
+      "kind": "render",
+      "minimumManifestAPI": 7,
+      "manifest": {
+        "presentation.card": "standard",
+        "presentation.workspace": "app"
+      },
+      "input": {
+        "binding": "view.surface",
+        "typeRef": {
+          "symbol": "WidgetSurfaceNode"
+        }
+      },
+      "output": {
+        "binding": "onEvent",
+        "typeRef": {
+          "symbol": "WidgetSurfaceEvent"
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateSurface"
+        },
+        {
+          "module": "contract",
+          "export": "validateResult"
+        }
+      ],
+      "permissionRefs": [],
+      "limits": {
+        "nodes": 80,
+        "depth": 10
+      },
+      "availability": "native-surface",
+      "docs": "skills/cliperx-widget-development/references/surface.md"
+    },
+    {
+      "id": "ui.surface.background",
+      "revision": 1,
+      "kind": "render",
+      "minimumManifestAPI": 16,
+      "requires": [
+        "ui.surface"
+      ],
+      "input": {
+        "binding": "view.surface.nodes.background",
+        "typeRef": {
+          "symbol": "WidgetSurfaceBackground"
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateSurface"
+        },
+        {
+          "module": "contract",
+          "export": "validateResult"
+        }
+      ],
+      "permissionRefs": [],
+      "resources": {
+        "references": [
+          "asset",
+          "media"
+        ],
+        "mediaPermissionAnyOf": [
+          "imageImport",
+          "fileAccess"
+        ]
+      },
+      "limits": {
+        "opacity": {
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "availability": "resource-and-native-surface",
+      "docs": "docs/api16-surface-foundation.md"
+    },
+    {
+      "id": "ui.surface.fontDesign",
+      "revision": 1,
+      "kind": "render",
+      "minimumManifestAPI": 16,
+      "requires": [
+        "ui.surface"
+      ],
+      "input": {
+        "binding": "view.surface.nodes.fontDesign",
+        "typeRef": {
+          "symbol": "WidgetSurfaceNode",
+          "member": [
+            "fontDesign"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateSurface"
+        }
+      ],
+      "permissionRefs": [],
+      "behavior": {
+        "inheritThroughChildren": true
+      },
+      "availability": "native-surface",
+      "docs": "docs/api16-surface-foundation.md"
+    },
+    {
+      "id": "ui.surface.input.submit",
+      "revision": 1,
+      "kind": "render",
+      "minimumManifestAPI": 16,
+      "requires": [
+        "ui.surface"
+      ],
+      "input": {
+        "binding": "view.surface.nodes.submitEvent",
+        "typeRef": {
+          "symbol": "WidgetSurfaceNode",
+          "member": [
+            "submitEvent"
+          ]
+        }
+      },
+      "output": {
+        "binding": "onEvent",
+        "typeRef": {
+          "symbol": "WidgetSurfaceEvent"
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateSurface"
+        },
+        {
+          "module": "contract",
+          "export": "validateResult"
+        }
+      ],
+      "permissionRefs": [],
+      "behavior": {
+        "nodeKind": "input",
+        "flushEditsBeforeSubmit": true,
+        "eventOrigin": "action"
+      },
+      "availability": "native-input",
+      "docs": "docs/api16-surface-foundation.md"
+    },
+    {
+      "id": "data.state",
+      "revision": 1,
+      "kind": "state",
+      "minimumManifestAPI": 1,
+      "input": {
+        "binding": "result.state",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "state"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.state",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "state"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateResult"
+        }
+      ],
+      "permissionRefs": [],
+      "scope": "installation-instance",
+      "limits": {
+        "encodedBytesByMinimumManifestAPI": [
+          {
+            "api": 1,
+            "maximum": 16384
+          },
+          {
+            "api": 7,
+            "maximum": 1048576
+          }
+        ]
+      },
+      "behavior": {
+        "commit": "atomic",
+        "businessSchemaOwner": "package"
+      },
+      "availability": "instance-storage",
+      "docs": "docs/foundation-support-matrix.md"
+    },
+    {
+      "id": "ui.imageSequence",
+      "revision": 1,
+      "kind": "render",
+      "minimumManifestAPI": 14,
+      "requires": [
+        "ui.surface"
+      ],
+      "input": {
+        "binding": "view.surface.nodes",
+        "typeRef": {
+          "symbol": "WidgetSurfaceNode",
+          "pick": [
+            "kind",
+            "image",
+            "imageSequence",
+            "pixelated"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateSurface"
+        },
+        {
+          "module": "contract",
+          "export": "validateAssets"
+        }
+      ],
+      "permissionRefs": [],
+      "resources": {
+        "references": [
+          "asset"
+        ]
+      },
+      "limits": {
+        "columns": {
+          "minimum": 1,
+          "maximum": 16
+        },
+        "rows": {
+          "minimum": 1,
+          "maximum": 16
+        },
+        "frames": {
+          "minimum": 1,
+          "maximum": 12
+        },
+        "frameMilliseconds": {
+          "minimum": 100,
+          "maximum": 2000
+        }
+      },
+      "behavior": {
+        "ticksWhileHidden": false,
+        "ticksWhenReduceMotion": false
+      },
+      "availability": "asset-decode-and-surface-lifecycle",
+      "docs": "skills/cliperx-widget-development/references/images.md"
+    },
+    {
+      "id": "system.storage.capacity",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 1,
+      "permissionRefs": [
+        "systemMetrics"
+      ],
+      "output": {
+        "binding": "context.metrics",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "metrics"
+          ],
+          "pick": [
+            "diskTotal",
+            "diskAvailable"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateManifest"
+        }
+      ],
+      "scope": "home-volume",
+      "units": {
+        "diskTotal": "bytes",
+        "diskAvailable": "bytes"
+      },
+      "behavior": {
+        "missingFields": "unavailable",
+        "availableCapacityMeaning": "important-usage",
+        "minimumAPIIsNotHistoricalSupportEvidence": true
+      },
+      "availability": "volume-capacity-snapshot",
+      "docs": "docs/capabilities.md"
+    },
+    {
+      "id": "ai.model.request",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 15,
+      "manifest": {
+        "presentation.card": "standard",
+        "presentation.workspace": "app"
+      },
+      "permissionRefs": [
+        "modelGeneration"
+      ],
+      "input": {
+        "binding": "effects.model.request.value",
+        "encoding": "json-string",
+        "typeRef": {
+          "symbol": "WidgetModelRequest"
+        }
+      },
+      "output": {
+        "binding": "onEvent",
+        "typeRef": {
+          "symbol": "WidgetSurfaceEvent"
+        },
+        "valueTypeRef": {
+          "symbol": "WidgetModelResponse"
+        },
+        "valueEncoding": "json-string",
+        "origin": "model"
+      },
+      "sourceChoices": {
+        "binding": "context.model.sources",
+        "typeRef": {
+          "symbol": "WidgetModelSource"
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateModelRequest"
+        },
+        {
+          "module": "contract",
+          "export": "validateModelResponse"
+        },
+        {
+          "module": "contract",
+          "export": "validateResult"
+        }
+      ],
+      "triggers": {
+        "explicitUserActionRequired": true,
+        "background": false,
+        "callbackEffectsAllowed": false
+      },
+      "limits": {
+        "requestEncodedBytes": 131072,
+        "inputBytes": 32768,
+        "instructionBytes": 4096,
+        "metadataBytes": 1024,
+        "outputTextBytes": 65536
+      },
+      "scope": "installation-instance",
+      "availability": "host-managed-model-source",
+      "docs": "skills/cliperx-widget-development/references/models.md"
+    },
+    {
+      "id": "network.http",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 1,
+      "permissionRefs": [
+        "network"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateManifest"
+        }
+      ],
+      "availability": "network-sources",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "manifest.sources",
+        "typeRef": {
+          "symbol": "WidgetManifest",
+          "member": [
+            "sources"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.data",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "data"
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.access",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 12,
+      "permissionRefs": [
+        "fileAccess"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateResult"
+        }
+      ],
+      "availability": "instance-file-grants",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "manifest.permissions.fileAccess",
+        "typeRef": {
+          "symbol": "WidgetPermissions",
+          "member": [
+            "fileAccess"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.files",
+        "typeRef": {
+          "symbol": "WidgetFilesContext"
+        }
+      }
+    },
+    {
+      "id": "file.read",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 7,
+      "permissionRefs": [
+        "fileRead"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateFileRequest"
+        }
+      ],
+      "availability": "native-file-picker",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "effects.file.open",
+        "typeRef": {
+          "symbol": "WidgetEffect"
+        }
+      },
+      "output": {
+        "binding": "onEvent",
+        "typeRef": {
+          "symbol": "WidgetSurfaceEvent"
+        }
+      }
+    },
+    {
+      "id": "file.write",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 7,
+      "permissionRefs": [
+        "fileWrite"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateFileRequest"
+        }
+      ],
+      "availability": "native-save-picker",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "effects.file.save",
+        "typeRef": {
+          "symbol": "WidgetEffect"
+        }
+      }
+    },
+    {
+      "id": "image.import",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 9,
+      "permissionRefs": [
+        "imageImport"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateImageRequest"
+        }
+      ],
+      "availability": "native-image-picker",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "effects.image.open",
+        "typeRef": {
+          "symbol": "WidgetEffect"
+        }
+      },
+      "output": {
+        "binding": "onEvent",
+        "typeRef": {
+          "symbol": "WidgetSurfaceEvent"
+        }
+      }
+    },
+    {
+      "id": "system.metrics",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 1,
+      "permissionRefs": [
+        "systemMetrics",
+        "metrics"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateManifest"
+        }
+      ],
+      "availability": "system-metric-snapshot",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "manifest.permissions.metrics",
+        "typeRef": {
+          "symbol": "WidgetPermissions",
+          "pick": [
+            "systemMetrics",
+            "metrics"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.metrics",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "metrics"
+          ]
+        }
+      }
+    },
+    {
+      "id": "system.calendar",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 13,
+      "permissionRefs": [
+        "calendar"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateManifest"
+        }
+      ],
+      "availability": "calendar-authorization-and-snapshot",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "manifest.permissions.calendar",
+        "typeRef": {
+          "symbol": "WidgetPermissions",
+          "member": [
+            "calendar"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.calendar",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "calendar"
+          ]
+        }
+      }
+    },
+    {
+      "id": "system.reminders",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 13,
+      "permissionRefs": [
+        "reminders"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateManifest"
+        }
+      ],
+      "availability": "reminders-authorization-and-snapshot",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "manifest.permissions.reminders",
+        "typeRef": {
+          "symbol": "WidgetPermissions",
+          "member": [
+            "reminders"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.reminders",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "reminders"
+          ]
+        }
+      }
+    },
+    {
+      "id": "platform.datasets",
+      "revision": 1,
+      "kind": "state",
+      "minimumManifestAPI": 17,
+      "permissionRefs": [],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validatePlatformRecord"
+        }
+      ],
+      "availability": "host-dataset-snapshot",
+      "docs": "docs/api17-platform.md",
+      "input": {
+        "binding": "manifest.platform.datasets",
+        "typeRef": {
+          "symbol": "WidgetPlatformDataset"
+        }
+      },
+      "output": {
+        "binding": "context.datasets",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "datasets"
+          ]
+        }
+      },
+      "requires": [
+        "platform.operations"
+      ]
+    },
+    {
+      "id": "platform.operations",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 17,
+      "permissionRefs": [],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validatePlatformEvent"
+        }
+      ],
+      "availability": "host-invocation-policy",
+      "docs": "docs/api17-platform.md",
+      "input": {
+        "binding": "manifest.platform.operations",
+        "typeRef": {
+          "symbol": "WidgetPlatformOperation"
+        }
+      },
+      "output": {
+        "binding": "onEvent",
+        "typeRef": {
+          "symbol": "WidgetSurfaceEvent"
+        }
+      },
+      "requires": []
+    },
+    {
+      "id": "jobs.daily",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 17,
+      "permissionRefs": [],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validatePlatform"
+        }
+      ],
+      "availability": "installer-enabled-job",
+      "docs": "docs/api17-platform.md",
+      "input": {
+        "binding": "manifest.platform.schedules",
+        "typeRef": {
+          "symbol": "WidgetPlatformSchedule"
+        }
+      },
+      "output": {
+        "binding": "onEvent",
+        "typeRef": {
+          "symbol": "WidgetSurfaceEvent"
+        }
+      },
+      "requires": [
+        "platform.operations"
+      ]
+    },
+    {
+      "id": "local.execution",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 17,
+      "permissionRefs": [],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateExecRequest"
+        }
+      ],
+      "availability": "installer-program-binding",
+      "docs": "docs/api17-platform.md",
+      "input": {
+        "binding": "effects.exec.request.value",
+        "typeRef": {
+          "symbol": "WidgetExecRequest"
+        },
+        "encoding": "json-string"
+      },
+      "output": {
+        "binding": "onEvent",
+        "typeRef": {
+          "symbol": "WidgetSurfaceEvent"
+        }
+      }
+    },
+    {
+      "id": "clipboard.read",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 13,
+      "permissionRefs": [
+        "clipboardRead"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateManifest"
+        }
+      ],
+      "availability": "clipboard-snapshot",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "manifest.permissions.clipboardRead",
+        "typeRef": {
+          "symbol": "WidgetPermissions",
+          "member": [
+            "clipboardRead"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.clipboard",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "clipboard"
+          ]
+        }
+      }
+    },
+    {
+      "id": "local.data",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 13,
+      "permissionRefs": [
+        "localData"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateManifest"
+        }
+      ],
+      "availability": "installer-file-source",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "manifest.localSources",
+        "typeRef": {
+          "symbol": "WidgetManifest",
+          "member": [
+            "localSources"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.localData",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "localData"
+          ]
+        }
+      }
+    },
+    {
+      "id": "system.processes",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 13,
+      "permissionRefs": [
+        "processSummary"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateManifest"
+        }
+      ],
+      "availability": "process-snapshot",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "manifest.permissions.processSummary",
+        "typeRef": {
+          "symbol": "WidgetPermissions",
+          "member": [
+            "processSummary"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.processSummary",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "processSummary"
+          ]
+        }
+      }
+    },
+    {
+      "id": "system.network",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 13,
+      "permissionRefs": [
+        "networkInfo"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateManifest"
+        }
+      ],
+      "availability": "network-snapshot",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "manifest.permissions.networkInfo",
+        "typeRef": {
+          "symbol": "WidgetPermissions",
+          "member": [
+            "networkInfo"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.networkInfo",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "networkInfo"
+          ]
+        }
+      }
+    },
+    {
+      "id": "system.device",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 13,
+      "permissionRefs": [
+        "deviceInfo"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateManifest"
+        }
+      ],
+      "availability": "device-snapshot",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "manifest.permissions.deviceInfo",
+        "typeRef": {
+          "symbol": "WidgetPermissions",
+          "member": [
+            "deviceInfo"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.deviceInfo",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "deviceInfo"
+          ]
+        }
+      }
+    },
+    {
+      "id": "system.frontmost",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 13,
+      "permissionRefs": [
+        "frontmostApp"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateManifest"
+        }
+      ],
+      "availability": "frontmost-snapshot",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "manifest.permissions.frontmostApp",
+        "typeRef": {
+          "symbol": "WidgetPermissions",
+          "member": [
+            "frontmostApp"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.frontmostApp",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "frontmostApp"
+          ]
+        }
+      }
+    },
+    {
+      "id": "keyboard.usage",
+      "revision": 1,
+      "kind": "snapshot",
+      "minimumManifestAPI": 8,
+      "permissionRefs": [
+        "keyboardUsage"
+      ],
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateManifest"
+        }
+      ],
+      "availability": "installer-keyboard-authorization",
+      "docs": "docs/capabilities.md",
+      "input": {
+        "binding": "manifest.permissions.keyboardUsage",
+        "typeRef": {
+          "symbol": "WidgetPermissions",
+          "member": [
+            "keyboardUsage"
+          ]
+        }
+      },
+      "output": {
+        "binding": "context.keyboard",
+        "typeRef": {
+          "symbol": "WidgetContext",
+          "member": [
+            "keyboard"
+          ]
+        }
+      }
+    },
+    {
+      "id": "application.native",
+      "revision": 1,
+      "kind": "render",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "manifest.application",
+        "typeRef": {
+          "symbol": "WidgetApplicationDefinition"
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplication"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "application.web",
+      "revision": 1,
+      "kind": "render",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "package.webFiles",
+        "typeRef": {
+          "symbol": "WidgetPackage",
+          "member": [
+            "webFiles"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateWebFiles"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "application.bridge",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "application.request",
+        "typeRef": {
+          "symbol": "WidgetApplicationBridgeRequest"
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "docs": "docs/api18-applications.md",
+      "output": {
+        "binding": "applicationResult / __cliperxReceive",
+        "typeRef": {
+          "symbol": "WidgetApplicationBridgeResponse"
+        }
+      }
+    },
+    {
+      "id": "application.state",
+      "revision": 1,
+      "kind": "state",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "window.cliperx.state",
+        "typeRef": {
+          "symbol": "WidgetApplicationClient",
+          "member": [
+            "state"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "application.records",
+      "revision": 1,
+      "kind": "state",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "window.cliperx.records",
+        "typeRef": {
+          "symbol": "WidgetApplicationClient",
+          "member": [
+            "records"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "application.attachments",
+      "revision": 1,
+      "kind": "state",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "window.cliperx.attachments",
+        "typeRef": {
+          "symbol": "WidgetApplicationClient",
+          "member": [
+            "attachments"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "application.network",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "window.cliperx.network",
+        "typeRef": {
+          "symbol": "WidgetApplicationClient",
+          "member": [
+            "network"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "application.timers",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "window.cliperx.timers",
+        "typeRef": {
+          "symbol": "WidgetApplicationClient",
+          "member": [
+            "timers"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "application.events",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "window.cliperx.events",
+        "typeRef": {
+          "symbol": "WidgetApplicationClient",
+          "member": [
+            "events"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "application.navigation",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "window.cliperx.navigation",
+        "typeRef": {
+          "symbol": "WidgetApplicationClient",
+          "member": [
+            "navigation"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "application.resources",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "window.cliperx.resources",
+        "typeRef": {
+          "symbol": "WidgetApplicationClient",
+          "member": [
+            "resources"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "application.location",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "window.cliperx.location.current",
+        "typeRef": {
+          "symbol": "WidgetApplicationClient",
+          "member": [
+            "location"
+          ]
+        }
+      },
+      "output": {
+        "binding": "location.current.result",
+        "typeRef": {
+          "symbol": "WidgetApplicationLocation"
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "installer-enabled-application-and-os-location-authorization",
+      "scope": "foreground-single-coarse-location",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "application.background",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "window.cliperx.background",
+        "typeRef": {
+          "symbol": "WidgetApplicationClient",
+          "member": [
+            "background"
+          ]
+        }
+      },
+      "output": {
+        "binding": "background.result",
+        "typeRef": {
+          "symbol": "WidgetApplicationJSON"
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "scope": "app-running-bounded-get-json-observation",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "application.notifications",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [],
+      "input": {
+        "binding": "window.cliperx.notifications",
+        "typeRef": {
+          "symbol": "WidgetApplicationClient",
+          "member": [
+            "notifications"
+          ]
+        }
+      },
+      "output": {
+        "binding": "notifications.result",
+        "typeRef": {
+          "symbol": "WidgetApplicationJSON"
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "installer-enabled-application-session",
+      "scope": "foreground-authorize-trusted-background-post",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.bridge"
+      ]
+    },
+    {
+      "id": "ui.islandSummary",
+      "revision": 1,
+      "kind": "render",
+      "minimumManifestAPI": 18,
+      "manifest": {
+        "presentation.islandActivity": true
+      },
+      "input": {
+        "binding": "view.activity",
+        "typeRef": {
+          "symbol": "WidgetIslandActivity"
+        }
+      },
+      "output": {
+        "binding": "view.activity",
+        "typeRef": {
+          "symbol": "WidgetIslandActivity"
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateActivity"
+        }
+      ],
+      "availability": "host-owned-summary-scheduling",
+      "docs": "docs/api18-applications.md",
+      "permissionRefs": []
+    },
+    {
+      "id": "application.externalNavigation",
+      "revision": 1,
+      "kind": "effect",
+      "minimumManifestAPI": 18,
+      "permissionRefs": [
+        "openURL"
+      ],
+      "input": {
+        "binding": "window.cliperx.navigation.openExternal",
+        "typeRef": {
+          "symbol": "WidgetApplicationClient",
+          "member": [
+            "navigation"
+          ],
+          "pick": [
+            "openExternal"
+          ]
+        }
+      },
+      "validatorRefs": [
+        {
+          "module": "contract",
+          "export": "validateApplicationRequest"
+        }
+      ],
+      "availability": "foreground-enabled-application-with-openURL",
+      "docs": "docs/api18-applications.md",
+      "requires": [
+        "application.navigation"
+      ]
+    }
+  ]
+}

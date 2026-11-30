@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小应用实验室</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <img src="icon.svg" width="36" height="36" alt="">
+      <h1>应用实验室</h1><p class="muted">一个包，两种呈现方式。<br>这里的数据属于当前实例。</p>
+      <nav aria-label="页面">
+        <button data-route="/">记录与状态</button><button data-route="/attachments">附件</button>
+        <button data-route="/network">请求与流</button><button data-route="/canvas">画布与手势</button><button data-route="/resources">事件与资源</button>
+      </nav>
+      <div class="route-tools"><button id="nav-back">返回</button><button id="nav-replace">替换为首页</button></div>
+      <small id="route-label">/ · 深度 1</small>
+      <div class="connection"><span id="connection">等待宿主</span><button id="retry">重试连接</button></div>
+    </aside>
+    <main>
+      <header><div><span class="eyebrow">CLIPERX APPLICATION</span><h2 id="page-title">记录与状态</h2></div><span id="status" role="status">先在宿主启用此实例的应用能力。</span></header>
+      <section data-page="/">
+        <div class="card"><h3>记下一件事</h3><p class="muted">草稿保存在应用 state，记录保存在独立集合。</p>
+          <label>草稿<input id="draft" maxlength="200" placeholder="例如：整理今天的想法"></label>
+          <div class="actions"><button id="state-save">保存草稿</button><button id="state-load">读取草稿</button><button id="record-create" class="primary">创建记录</button></div>
+        </div>
+        <div class="card"><div class="card-heading"><h3>记录</h3><label class="inline"><input id="filter-done" type="checkbox">只看已完成</label><select id="record-sort" aria-label="排序"><option value="createdAt">创建时间</option><option value="title">标题</option></select><button id="records-refresh">刷新</button></div>
+          <div id="records" class="rows"></div><div class="actions"><button id="records-previous">上一页</button><span id="record-page" class="muted">尚未读取</span><button id="records-next">下一页</button></div>
+        </div>
+      </section>
+      <section data-page="/attachments" hidden>
+        <div class="card"><h3>实例附件</h3><p class="muted">选择、创建、分段读取、导出和删除。每份最多 512 KiB。</p>
+          <div class="actions"><button id="attachment-choose" class="primary">选择文件…</button><button id="attachments-refresh">刷新列表</button></div>
+          <label>写入一个文本附件<textarea id="attachment-text" maxlength="10000" placeholder="这些文字会成为当前实例的附件"></textarea></label><button id="attachment-write">保存为文字附件</button>
+          <div id="attachments" class="rows"></div><div class="actions"><button id="attachment-list-previous">上一页</button><span id="attachment-page" class="muted">尚未读取</span><button id="attachment-list-next">下一页</button></div>
+        </div>
+        <div class="card"><h3>读取结果</h3><p id="attachment-info" class="muted">先从列表选择“读取”。</p><pre id="attachment-preview"></pre><button id="attachment-next" disabled>读取下一段</button></div>
+      </section>
+      <section data-page="/network" hidden>
+        <div class="card"><h3>动态请求</h3><p class="muted">请手动输入 HTTPS 地址。当前清单只允许 example.com；其他服务需先修改并重新授权声明域。没有自动请求或模拟成功。</p>
+          <label>地址<input id="fetch-url" placeholder="https://example.com/"></label>
+          <div class="form-row"><label>方法<select id="fetch-method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select></label><label>Headers JSON<textarea id="fetch-headers" spellcheck="false" placeholder='{"Accept":"application/json"}'></textarea></label></div>
+          <label>正文<textarea id="fetch-body" maxlength="10000" placeholder="可选正文；不会在 URL 或正文展开密钥模板"></textarea></label>
+          <div class="actions"><button id="fetch-send" class="primary">发送请求</button><button id="fetch-cancel">取消当前请求</button></div><pre id="fetch-result">尚未请求</pre>
+        </div>
+        <div class="card"><h3>流式连接</h3><p class="muted">SSE、NDJSON、WebSocket 都通过宿主。地址必须属于已声明的域；连接失败会保留真实错误。</p>
+          <div class="form-row"><label>格式<select id="stream-format"><option value="sse">SSE</option><option value="ndjson">NDJSON</option><option value="websocket">WebSocket</option></select></label><label>地址<input id="stream-url" placeholder="输入已声明域的 HTTPS / WSS 地址"></label></div>
+          <div class="actions"><button id="stream-open">连接</button><button id="stream-close">关闭</button><input id="stream-text" maxlength="2000" placeholder="WebSocket 文字"><button id="stream-send">发送文字</button></div>
+          <pre id="stream-log">尚未连接</pre>
+        </div>
+      </section>
+      <section data-page="/canvas" hidden>
+        <div class="card"><h3>画布</h3><p class="muted">拖动画笔，Shift + 拖动平移，Ctrl + 滚轮缩放。只绘制你的真实输入，空闲时不持续重绘。</p>
+          <div class="actions"><label class="inline">颜色<input id="paint-color" type="color" value="#2c6b57"></label><button id="canvas-clear">清空</button><button id="canvas-reset">重置视图</button><span id="canvas-info" class="muted">0 条笔迹 · 100%</span></div>
+          <canvas id="canvas" width="1000" height="420" aria-label="可绘画画布"></canvas>
+        </div>
+      </section>
+      <section data-page="/resources" hidden>
+        <div class="card"><h3>定时与实例事件</h3><div class="actions"><button id="timer-start">开始 1 秒定时</button><button id="timer-stop">停止</button><span id="timer-count" class="muted">尚未触发</span></div>
+          <div class="actions"><button id="event-subscribe">订阅 app.demo</button><button id="event-emit">发出事件</button><button id="event-unsubscribe">取消订阅</button></div><pre id="event-log">等待事件</pre>
+        </div>
+        <div class="card"><h3>资源状态</h3><p class="muted">下方为宿主实际返回的计数和限额。暂停后请通过宿主按钮恢复。</p><div class="actions"><button id="usage-refresh">刷新资源</button><button id="suspend" class="danger">暂停此应用</button></div><pre id="usage">尚未读取</pre></div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

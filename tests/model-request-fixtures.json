@@ -1,0 +1,67 @@
+{
+  "manifest": {
+    "id": "com.example.model-request",
+    "name": "Model request contract",
+    "version": "1.0.0",
+    "apiVersion": 15,
+    "author": "Example",
+    "description": "Offline generic model request contract fixtures",
+    "license": "MIT",
+    "symbol": "text.bubble",
+    "sizes": ["wide"],
+    "refreshSeconds": 3600,
+    "permissions": { "modelGeneration": true },
+    "presentation": { "card": "standard", "workspace": "app" }
+  },
+  "request": {
+    "requestID": "summary.1",
+    "sourceID": "lingjian",
+    "sourceFingerprint": "records:revision-1",
+    "input": "用户主动选择的文字材料。",
+    "instruction": "只根据提供的材料整理一段简短文字。",
+    "event": "modelResult",
+    "metadata": "2026-11-27"
+  },
+  "requests": [
+    { "name": "valid-with-metadata", "valid": true, "patch": {} },
+    { "name": "valid-empty-metadata", "valid": true, "patch": { "metadata": "" } },
+    { "name": "valid-opaque-compatible-source", "valid": true, "patch": { "sourceID": "compatible_0123456789abcdef0123456789abcdef" } },
+    { "name": "request-id-path", "valid": false, "patch": { "requestID": "../request" } },
+    { "name": "source-id-url", "valid": false, "patch": { "sourceID": "https://example.com/chat" } },
+    { "name": "fingerprint-empty", "valid": false, "patch": { "sourceFingerprint": "" } },
+    { "name": "fingerprint-non-ascii", "valid": false, "patch": { "sourceFingerprint": "版本一" } },
+    { "name": "event-path", "valid": false, "patch": { "event": "model.result" } },
+    { "name": "input-blank", "valid": false, "patch": { "input": " \n\t" } },
+    { "name": "input-not-text", "valid": false, "patch": { "input": [] } },
+    { "name": "instruction-blank", "valid": false, "patch": { "instruction": "" } },
+    { "name": "metadata-null", "valid": false, "patch": { "metadata": null } },
+    { "name": "unknown-endpoint", "valid": false, "patch": { "url": "https://example.com/chat" } },
+    { "name": "unknown-credential", "valid": false, "patch": { "apiKey": "not-a-real-key" } }
+  ],
+  "response": {
+    "requestID": "summary.1",
+    "sourceID": "lingjian",
+    "sourceFingerprint": "records:revision-1",
+    "status": "success",
+    "completedAt": "2026-11-27T09:00:00.000Z",
+    "metadata": "2026-11-27",
+    "text": "离线模拟结果，未请求模型。"
+  },
+  "responses": [
+    { "name": "valid-success", "valid": true, "patch": {} },
+    { "name": "valid-whole-second-time", "valid": true, "patch": { "completedAt": "2026-11-27T09:00:00Z" } },
+    { "name": "valid-error", "valid": true, "omit": ["text"], "patch": { "status": "error", "error": { "code": "unavailable", "message": "所选来源暂不可用。" } } },
+    { "name": "valid-interrupted", "valid": true, "omit": ["text"], "patch": { "status": "error", "error": { "code": "interrupted", "message": "上次请求已中断，请主动重试。" } } },
+    { "name": "invalid-unknown-field", "valid": false, "patch": { "endpoint": "https://example.com" } },
+    { "name": "invalid-null-metadata", "valid": false, "patch": { "metadata": null } },
+    { "name": "invalid-blank-output", "valid": false, "patch": { "text": " \n" } },
+    { "name": "invalid-status", "valid": false, "patch": { "status": "pending" } },
+    { "name": "invalid-completion-time", "valid": false, "patch": { "completedAt": "not-a-time" } },
+    { "name": "invalid-non-UTC-time", "valid": false, "patch": { "completedAt": "2026-11-27T17:00:00+08:00" } },
+    { "name": "invalid-success-with-error", "valid": false, "patch": { "error": { "code": "failed", "message": "Failure" } } },
+    { "name": "invalid-error-with-text", "valid": false, "patch": { "status": "error", "error": { "code": "failed", "message": "Failure" } } },
+    { "name": "invalid-error-code", "valid": false, "omit": ["text"], "patch": { "status": "error", "error": { "code": "unknown", "message": "Failure" } } },
+    { "name": "invalid-error-extra-field", "valid": false, "omit": ["text"], "patch": { "status": "error", "error": { "code": "failed", "message": "Failure", "raw": "provider body" } } },
+    { "name": "invalid-error-blank-message", "valid": false, "omit": ["text"], "patch": { "status": "error", "error": { "code": "failed", "message": " \t" } } }
+  ]
+}

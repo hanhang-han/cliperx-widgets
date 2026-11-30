@@ -2,17 +2,39 @@ import AppKit
 import Combine
 import Foundation
 
+enum IslandTaskLayout {
+    static let chromeHeight: CGFloat = 62
+    static let minimumAnswerHeight: CGFloat = 120
+}
+@MainActor final class PasteQueueService {
+    static let shared = PasteQueueService()
+    var isOpen = false
+    func closePanel() {}
+}
+@MainActor final class AgentService {
+    static let shared = AgentService()
+    var isOpen = false
+    func hide() { isOpen = false }
+}
+
 @MainActor final class ClipboardMonitor {
     static let shared = ClipboardMonitor()
     var blockAutoCollapse = false
     var clipboardWritingActive = false
-    enum State { case compact }
+    enum State { case compact, expanded }
+    var islandState = State.expanded
     func transition(to state: State) {}
     func showToast(_ text: String, duration: TimeInterval = 1) {}
+    func reconcileActivityVisibility() {}
+}
+@MainActor final class IslandActivityController {
+    static let shared = IslandActivityController()
+    func refreshProtection() {}
 }
 @MainActor final class SettingsManager {
     static let shared = SettingsManager()
     var islandPanelHeight = 400.0
+    var islandPanelWidth = 900.0
 }
 @MainActor final class AppDelegate {
     static var shared: AppDelegate?
@@ -25,14 +47,34 @@ import Foundation
     static let shared = IslandWorkspaceState()
     var page = Page.clipboard
     var clipboardExpanded = false
+    var writingPresented = false
     var preferredHeight: CGFloat { 280 }
+    enum WorkspaceRoute { case plugin(instanceID: UUID, rendererID: String) }
+    func activate(_ route: WorkspaceRoute) {}
+    func clearPluginWorkspace(_ rendererID: String) {}
     func show(_ page: Page) { self.page = page }
+    func layout(width: CGFloat, heightLimit: CGFloat) -> IslandLayoutSnapshot {
+        IslandLayoutEngine.resolve(.init(width: width, heightLimit: heightLimit, deckHeight: 90,
+                                         primaryIdealHeight: preferredHeight, primaryMinimumHeight: preferredHeight,
+                                         task: .init(kind: .ai, idealHeight: 400, minimumHeight: 120),
+                                         cameraGap: 216, cameraOffsetX: 0))
+    }
 }
-enum StubKind: Equatable { case community(String) }
+enum StubKind: Equatable {
+    case community(String)
+    var pluginID: String {
+        switch self { case .community(let id): return id }
+    }
+}
+@MainActor final class WidgetWorkshopStore {
+    static let shared = WidgetWorkshopStore()
+    func manifest(_ id: String) -> WorkshopManifest? { nil }
+}
 struct StubWidget { let id: UUID; let kind: StubKind }
 @MainActor final class IslandWidgetPreferences {
     static let shared = IslandWidgetPreferences()
     var configuration = StubConfiguration()
+    func locate(_ id: UUID) {}
 }
 struct StubConfiguration { var widgets: [StubWidget] = [] }
 @MainActor final class ClipboardLibrary {
@@ -161,15 +203,68 @@ enum WorkshopContextInput {
         let contextMode = workspace.active!
         workspace.toggle(id: id, mode: .text)
         precondition(workspace.active?.mode == .text && workspace.active !== contextMode)
+        let textMode = workspace.active!
+        textMode.question = "保留翻译草稿"
         workspace.toggle(id: id, mode: .text)
-        precondition(workspace.active == nil)
+        precondition(workspace.active == nil && workspace.selection == nil, "Clicking the expanded widget again closes its workspace")
+        workspace.toggle(id: id, mode: .text)
+        precondition(workspace.active === textMode && textMode.question == "保留翻译草稿", "Reopening restores the same session and draft")
+        workspace.collapse()
+        precondition(workspace.selection == nil)
+        workspace.toggle(id: id, mode: .text)
+        precondition(workspace.active == nil && !workspace.isActive, "The active widget also closes a folded workspace")
+        workspace.toggle(id: id, mode: .text)
+        precondition(workspace.selection === workspace.active)
+        let activity = IslandAICompactActivity(id: id, mode: .text, title: "翻译", phase: .complete, startedAt: .now)
+        workspace.openCompactActivity(activity)
+        precondition(workspace.active === textMode, "The compact status opens the result rather than toggling it closed")
+        workspace.collapse()
+        workspace.openCompactActivity(activity)
+        precondition(workspace.active === textMode && !workspace.isCollapsed && workspace.selection === textMode)
         workspace.toggle(id: id, mode: .context)
         precondition(workspace.active === contextMode)
         var dismissed = false
         let popoverID = UUID()
         workspace.presentPopover(id: popoverID) { dismissed = true }
+        precondition(!workspace.popoverKeepsIslandOnEscape, "Legacy popovers retain their Escape forwarding policy")
         precondition(workspace.dismissPresentedPopover() && dismissed && workspace.active === contextMode)
         precondition(!workspace.dismissPresentedPopover())
-        print("PASS isolated mode drafts, repeat-click exit, popover-first dismissal and return-to-mode restoration")
+        var closedA = false, closedB = false
+        let firstPopover = UUID(), secondPopover = UUID()
+        workspace.presentPopover(id: firstPopover) { closedA = true }
+        workspace.presentPopover(id: secondPopover, forwardsEscapeToIsland: false) { closedB = true }
+        precondition(closedA && !closedB && workspace.hasPresentedPopover && workspace.popoverKeepsIslandOnEscape)
+        workspace.clearPopover(id: firstPopover)
+        precondition(workspace.hasPresentedPopover && workspace.popoverKeepsIslandOnEscape,
+                     "An outgoing popup cannot clear its replacement or its Escape policy during crossfade")
+        precondition(workspace.dismissPresentedPopover() && closedB && !workspace.hasPresentedPopover)
+        precondition(!workspace.popoverKeepsIslandOnEscape)
+        workspace.exit()
+        let agentDraft = IslandAISession(id: UUID(), mode: .context, directory: directory)
+        workspace.selectMaterials(for: agentDraft)
+        var changes = 0
+        let observer = workspace.objectWillChange.sink { changes += 1 }
+        agentDraft.toggle(second)
+        precondition(workspace.active == nil && workspace.selection === agentDraft && agentDraft.selected == [second.id] && changes > 0)
+        workspace.selectMaterials(for: nil)
+        precondition(agentDraft.selected == [second.id])
+        observer.cancel()
+        print("PASS repeat-click close, draft restoration, folded close, compact-result reopening and popover handoff isolation")
+
+        let modelManifest = try JSONDecoder().decode(WorkshopManifest.self, from: Data("""
+        {"id":"com.tests.model","name":"Model task","version":"1.0.0","apiVersion":5,"author":"Test","description":"Synthetic model task","license":"MIT","symbol":"text.bubble","sizes":["small"],"refreshSeconds":30,"permissions":{"contextPreparation":true},"settings":[],"presentation":{"card":"standard","workspace":"context"},"task":{"execution":"model","input":{"types":["text"],"minItems":0,"maxItems":12},"parameters":[{"key":"count","title":"Count","default":"5","type":"number","min":1,"max":10}],"prompt":"Generate {{parameters.count}} items","output":{"format":"markdown"}}}
+        """.utf8))
+        try modelManifest.validate()
+        let modelTask = IslandAISession(id: UUID(), mode: .context, directory: directory)
+        modelTask.configureTask(modelManifest)
+        precondition(modelTask.usesModelTask && modelTask.canSend)
+        let previousCodexCalls = WorkshopCodexConversation.inputs.count
+        modelTask.send()
+        try await Task.sleep(nanoseconds: 150_000_000)
+        precondition(modelTask.turns.last?.answer == "synthetic model output" && modelTask.turns.last?.isComplete == true)
+        precondition(WorkshopCodexConversation.inputs.count == previousCodexCalls)
+        modelTask.taskParameters["count"] = "99"
+        precondition(!modelTask.canSend && modelTask.taskValidationMessage != nil)
+        print("PASS model task uses native provider without Codex conversation and enforces typed parameters")
     }
 }

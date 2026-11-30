@@ -1,0 +1,54 @@
+{
+  "id": "com.cliperx.weather-scene",
+  "name": "天色 · 动态天气",
+  "version": "0.2.0",
+  "apiVersion": 18,
+  "author": "CliperX",
+  "description": "单城市天气与有限天空动效，可选收起摘要和未来一小时降雨提醒；搜索、定位与明确标时的缓存。",
+  "license": "MIT",
+  "symbol": "cloud.sun.fill",
+  "sizes": [
+    "small",
+    "wide"
+  ],
+  "refreshSeconds": 300,
+  "permissions": {
+    "network": [
+      "api.open-meteo.com",
+      "geocoding-api.open-meteo.com"
+    ],
+    "openURL": true,
+    "notifications": true
+  },
+  "appearance": {
+    "background": "solid",
+    "color": "#2A2E33",
+    "foreground": "light",
+    "font": "system",
+    "weight": "semibold",
+    "textSize": "medium",
+    "layout": "standard",
+    "animation": "numeric"
+  },
+  "presentation": {
+    "card": "standard",
+    "workspace": "app",
+    "workspaceHeight": 320,
+    "popover": true,
+    "popoverWidth": 420,
+    "popoverHeight": 320,
+    "islandActivity": true
+  },
+  "application": {
+    "runtime": "web",
+    "entry": "index.html",
+    "capabilities": [
+      "state",
+      "network",
+      "location",
+      "background",
+      "notifications",
+      "navigation"
+    ]
+  }
+}

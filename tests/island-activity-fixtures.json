@@ -1,0 +1,1176 @@
+[
+  {
+    "name": "shared-deadline",
+    "valid": true,
+    "manifest": {
+      "id": "com.cliperx.focus",
+      "name": "番茄钟",
+      "version": "1.1.0",
+      "apiVersion": 11,
+      "author": "CliperX",
+      "description": "发条番茄：快捷计时、任务名称、长短休息与本地每日收获记录。",
+      "license": "MIT",
+      "symbol": "timer",
+      "sizes": [
+        "small",
+        "wide"
+      ],
+      "refreshSeconds": 3600,
+      "permissions": {
+        "network": [],
+        "openURL": false,
+        "clipboardWrite": false,
+        "systemMetrics": false,
+        "notifications": true
+      },
+      "presentation": {
+        "card": "standard",
+        "workspace": "app",
+        "islandActivity": true,
+        "popover": true,
+        "popoverWidth": 380,
+        "popoverHeight": 360,
+        "workspaceHeight": 360
+      },
+      "appearance": {
+        "background": "theme",
+        "font": "system",
+        "layout": "value",
+        "iconImage": "asset:fruit",
+        "animation": "none"
+      },
+      "settings": [
+        {
+          "key": "focusMinutes",
+          "title": "专注时长（分钟）",
+          "type": "number",
+          "default": "25",
+          "min": 1,
+          "max": 180
+        },
+        {
+          "key": "restMinutes",
+          "title": "休息时长（分钟）",
+          "type": "number",
+          "default": "5",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "view": {
+      "title": "专注中",
+      "value": "25:00",
+      "deadline": {
+        "id": "run1",
+        "at": "2026-11-24T12:25:00.000Z",
+        "event": "deadline"
+      },
+      "activity": {
+        "id": "timer",
+        "runId": "run1",
+        "template": "timer",
+        "state": "running",
+        "title": "专注",
+        "icon": "timer",
+        "clock": {
+          "deadlineId": "run1",
+          "durationSeconds": 1500
+        },
+        "open": {
+          "container": "popover",
+          "event": "quick"
+        },
+        "actions": [
+          {
+            "id": "pause",
+            "label": "暂停专注",
+            "symbol": "pause.fill",
+            "placement": "inline"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "pause",
+          "title": "暂停"
+        }
+      ]
+    }
+  },
+  {
+    "name": "paused-reading",
+    "valid": true,
+    "manifest": {
+      "id": "com.cliperx.focus",
+      "name": "番茄钟",
+      "version": "1.1.0",
+      "apiVersion": 11,
+      "author": "CliperX",
+      "description": "发条番茄：快捷计时、任务名称、长短休息与本地每日收获记录。",
+      "license": "MIT",
+      "symbol": "timer",
+      "sizes": [
+        "small",
+        "wide"
+      ],
+      "refreshSeconds": 3600,
+      "permissions": {
+        "network": [],
+        "openURL": false,
+        "clipboardWrite": false,
+        "systemMetrics": false,
+        "notifications": true
+      },
+      "presentation": {
+        "card": "standard",
+        "workspace": "app",
+        "islandActivity": true,
+        "popover": true,
+        "popoverWidth": 380,
+        "popoverHeight": 360,
+        "workspaceHeight": 360
+      },
+      "appearance": {
+        "background": "theme",
+        "font": "system",
+        "layout": "value",
+        "iconImage": "asset:fruit",
+        "animation": "none"
+      },
+      "settings": [
+        {
+          "key": "focusMinutes",
+          "title": "专注时长（分钟）",
+          "type": "number",
+          "default": "25",
+          "min": 1,
+          "max": 180
+        },
+        {
+          "key": "restMinutes",
+          "title": "休息时长（分钟）",
+          "type": "number",
+          "default": "5",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "view": {
+      "title": "专注中",
+      "value": "25:00",
+      "activity": {
+        "id": "timer",
+        "runId": "run1",
+        "template": "timer",
+        "state": "paused",
+        "title": "专注",
+        "icon": "timer",
+        "clock": {
+          "durationSeconds": 1500,
+          "remainingSeconds": 1200
+        },
+        "open": {
+          "container": "popover",
+          "event": "quick"
+        },
+        "actions": [
+          {
+            "id": "pause",
+            "label": "暂停专注",
+            "symbol": "play.fill",
+            "placement": "inline"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "pause",
+          "title": "暂停"
+        }
+      ]
+    }
+  },
+  {
+    "name": "manual-continuation",
+    "valid": true,
+    "manifest": {
+      "id": "com.cliperx.focus",
+      "name": "番茄钟",
+      "version": "1.1.0",
+      "apiVersion": 11,
+      "author": "CliperX",
+      "description": "发条番茄：快捷计时、任务名称、长短休息与本地每日收获记录。",
+      "license": "MIT",
+      "symbol": "timer",
+      "sizes": [
+        "small",
+        "wide"
+      ],
+      "refreshSeconds": 3600,
+      "permissions": {
+        "network": [],
+        "openURL": false,
+        "clipboardWrite": false,
+        "systemMetrics": false,
+        "notifications": true
+      },
+      "presentation": {
+        "card": "standard",
+        "workspace": "app",
+        "islandActivity": true,
+        "popover": true,
+        "popoverWidth": 380,
+        "popoverHeight": 360,
+        "workspaceHeight": 360
+      },
+      "appearance": {
+        "background": "theme",
+        "font": "system",
+        "layout": "value",
+        "iconImage": "asset:fruit",
+        "animation": "none"
+      },
+      "settings": [
+        {
+          "key": "focusMinutes",
+          "title": "专注时长（分钟）",
+          "type": "number",
+          "default": "25",
+          "min": 1,
+          "max": 180
+        },
+        {
+          "key": "restMinutes",
+          "title": "休息时长（分钟）",
+          "type": "number",
+          "default": "5",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "view": {
+      "title": "专注中",
+      "value": "25:00",
+      "activity": {
+        "id": "timer",
+        "runId": "run1",
+        "template": "timer",
+        "state": "waiting",
+        "title": "专注",
+        "icon": "timer",
+        "open": {
+          "container": "popover",
+          "event": "quick"
+        },
+        "value": "待休息",
+        "attention": {
+          "key": "run1.complete",
+          "reason": "completed"
+        }
+      },
+      "actions": [
+        {
+          "id": "pause",
+          "title": "暂停"
+        }
+      ]
+    }
+  },
+  {
+    "name": "undeclared-api10",
+    "valid": false,
+    "manifest": {
+      "id": "com.cliperx.focus",
+      "name": "番茄钟",
+      "version": "1.1.0",
+      "apiVersion": 10,
+      "author": "CliperX",
+      "description": "发条番茄：快捷计时、任务名称、长短休息与本地每日收获记录。",
+      "license": "MIT",
+      "symbol": "timer",
+      "sizes": [
+        "small",
+        "wide"
+      ],
+      "refreshSeconds": 3600,
+      "permissions": {
+        "network": [],
+        "openURL": false,
+        "clipboardWrite": false,
+        "systemMetrics": false,
+        "notifications": true
+      },
+      "presentation": {
+        "card": "standard",
+        "workspace": "app",
+        "popover": true,
+        "popoverWidth": 380,
+        "popoverHeight": 360,
+        "workspaceHeight": 360
+      },
+      "appearance": {
+        "background": "theme",
+        "font": "system",
+        "layout": "value",
+        "iconImage": "asset:fruit",
+        "animation": "none"
+      },
+      "settings": [
+        {
+          "key": "focusMinutes",
+          "title": "专注时长（分钟）",
+          "type": "number",
+          "default": "25",
+          "min": 1,
+          "max": 180
+        },
+        {
+          "key": "restMinutes",
+          "title": "休息时长（分钟）",
+          "type": "number",
+          "default": "5",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "view": {
+      "title": "专注中",
+      "value": "25:00",
+      "deadline": {
+        "id": "run1",
+        "at": "2026-11-24T12:25:00.000Z",
+        "event": "deadline"
+      },
+      "activity": {
+        "id": "timer",
+        "runId": "run1",
+        "template": "timer",
+        "state": "running",
+        "title": "专注",
+        "icon": "timer",
+        "clock": {
+          "deadlineId": "run1",
+          "durationSeconds": 1500
+        },
+        "open": {
+          "container": "popover",
+          "event": "quick"
+        },
+        "actions": [
+          {
+            "id": "pause",
+            "label": "暂停专注",
+            "symbol": "pause.fill",
+            "placement": "inline"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "pause",
+          "title": "暂停"
+        }
+      ]
+    }
+  },
+  {
+    "name": "duplicate-legacy-registration",
+    "valid": false,
+    "manifest": {
+      "id": "com.cliperx.focus",
+      "name": "番茄钟",
+      "version": "1.1.0",
+      "apiVersion": 11,
+      "author": "CliperX",
+      "description": "发条番茄：快捷计时、任务名称、长短休息与本地每日收获记录。",
+      "license": "MIT",
+      "symbol": "timer",
+      "sizes": [
+        "small",
+        "wide"
+      ],
+      "refreshSeconds": 3600,
+      "permissions": {
+        "network": [],
+        "openURL": false,
+        "clipboardWrite": false,
+        "systemMetrics": false,
+        "notifications": true
+      },
+      "presentation": {
+        "card": "standard",
+        "workspace": "app",
+        "islandActivity": true,
+        "popover": true,
+        "popoverWidth": 380,
+        "popoverHeight": 360,
+        "workspaceHeight": 360,
+        "compactCountdown": true
+      },
+      "appearance": {
+        "background": "theme",
+        "font": "system",
+        "layout": "value",
+        "iconImage": "asset:fruit",
+        "animation": "none"
+      },
+      "settings": [
+        {
+          "key": "focusMinutes",
+          "title": "专注时长（分钟）",
+          "type": "number",
+          "default": "25",
+          "min": 1,
+          "max": 180
+        },
+        {
+          "key": "restMinutes",
+          "title": "休息时长（分钟）",
+          "type": "number",
+          "default": "5",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "view": {
+      "title": "专注中",
+      "value": "25:00",
+      "deadline": {
+        "id": "run1",
+        "at": "2026-11-24T12:25:00.000Z",
+        "event": "deadline"
+      },
+      "activity": {
+        "id": "timer",
+        "runId": "run1",
+        "template": "timer",
+        "state": "running",
+        "title": "专注",
+        "icon": "timer",
+        "clock": {
+          "deadlineId": "run1",
+          "durationSeconds": 1500
+        },
+        "open": {
+          "container": "popover",
+          "event": "quick"
+        },
+        "actions": [
+          {
+            "id": "pause",
+            "label": "暂停专注",
+            "symbol": "pause.fill",
+            "placement": "inline"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "pause",
+          "title": "暂停"
+        }
+      ]
+    }
+  },
+  {
+    "name": "mismatched-deadline",
+    "valid": false,
+    "manifest": {
+      "id": "com.cliperx.focus",
+      "name": "番茄钟",
+      "version": "1.1.0",
+      "apiVersion": 11,
+      "author": "CliperX",
+      "description": "发条番茄：快捷计时、任务名称、长短休息与本地每日收获记录。",
+      "license": "MIT",
+      "symbol": "timer",
+      "sizes": [
+        "small",
+        "wide"
+      ],
+      "refreshSeconds": 3600,
+      "permissions": {
+        "network": [],
+        "openURL": false,
+        "clipboardWrite": false,
+        "systemMetrics": false,
+        "notifications": true
+      },
+      "presentation": {
+        "card": "standard",
+        "workspace": "app",
+        "islandActivity": true,
+        "popover": true,
+        "popoverWidth": 380,
+        "popoverHeight": 360,
+        "workspaceHeight": 360
+      },
+      "appearance": {
+        "background": "theme",
+        "font": "system",
+        "layout": "value",
+        "iconImage": "asset:fruit",
+        "animation": "none"
+      },
+      "settings": [
+        {
+          "key": "focusMinutes",
+          "title": "专注时长（分钟）",
+          "type": "number",
+          "default": "25",
+          "min": 1,
+          "max": 180
+        },
+        {
+          "key": "restMinutes",
+          "title": "休息时长（分钟）",
+          "type": "number",
+          "default": "5",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "view": {
+      "title": "专注中",
+      "value": "25:00",
+      "deadline": {
+        "id": "run1",
+        "at": "2026-11-24T12:25:00.000Z",
+        "event": "deadline"
+      },
+      "activity": {
+        "id": "timer",
+        "runId": "run1",
+        "template": "timer",
+        "state": "running",
+        "title": "专注",
+        "icon": "timer",
+        "clock": {
+          "deadlineId": "other",
+          "durationSeconds": 1500
+        },
+        "open": {
+          "container": "popover",
+          "event": "quick"
+        },
+        "actions": [
+          {
+            "id": "pause",
+            "label": "暂停专注",
+            "symbol": "pause.fill",
+            "placement": "inline"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "pause",
+          "title": "暂停"
+        }
+      ]
+    }
+  },
+  {
+    "name": "two-inline-actions",
+    "valid": false,
+    "manifest": {
+      "id": "com.cliperx.focus",
+      "name": "番茄钟",
+      "version": "1.1.0",
+      "apiVersion": 11,
+      "author": "CliperX",
+      "description": "发条番茄：快捷计时、任务名称、长短休息与本地每日收获记录。",
+      "license": "MIT",
+      "symbol": "timer",
+      "sizes": [
+        "small",
+        "wide"
+      ],
+      "refreshSeconds": 3600,
+      "permissions": {
+        "network": [],
+        "openURL": false,
+        "clipboardWrite": false,
+        "systemMetrics": false,
+        "notifications": true
+      },
+      "presentation": {
+        "card": "standard",
+        "workspace": "app",
+        "islandActivity": true,
+        "popover": true,
+        "popoverWidth": 380,
+        "popoverHeight": 360,
+        "workspaceHeight": 360
+      },
+      "appearance": {
+        "background": "theme",
+        "font": "system",
+        "layout": "value",
+        "iconImage": "asset:fruit",
+        "animation": "none"
+      },
+      "settings": [
+        {
+          "key": "focusMinutes",
+          "title": "专注时长（分钟）",
+          "type": "number",
+          "default": "25",
+          "min": 1,
+          "max": 180
+        },
+        {
+          "key": "restMinutes",
+          "title": "休息时长（分钟）",
+          "type": "number",
+          "default": "5",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "view": {
+      "title": "专注中",
+      "value": "25:00",
+      "deadline": {
+        "id": "run1",
+        "at": "2026-11-24T12:25:00.000Z",
+        "event": "deadline"
+      },
+      "activity": {
+        "id": "timer",
+        "runId": "run1",
+        "template": "timer",
+        "state": "running",
+        "title": "专注",
+        "icon": "timer",
+        "clock": {
+          "deadlineId": "run1",
+          "durationSeconds": 1500
+        },
+        "open": {
+          "container": "popover",
+          "event": "quick"
+        },
+        "actions": [
+          {
+            "id": "pause",
+            "label": "暂停专注",
+            "symbol": "pause.fill",
+            "placement": "inline"
+          },
+          {
+            "id": "pause",
+            "label": "暂停专注",
+            "symbol": "pause.fill",
+            "placement": "inline"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "pause",
+          "title": "暂停"
+        }
+      ]
+    }
+  },
+  {
+    "name": "arbitrary-window-route",
+    "valid": false,
+    "manifest": {
+      "id": "com.cliperx.focus",
+      "name": "番茄钟",
+      "version": "1.1.0",
+      "apiVersion": 11,
+      "author": "CliperX",
+      "description": "发条番茄：快捷计时、任务名称、长短休息与本地每日收获记录。",
+      "license": "MIT",
+      "symbol": "timer",
+      "sizes": [
+        "small",
+        "wide"
+      ],
+      "refreshSeconds": 3600,
+      "permissions": {
+        "network": [],
+        "openURL": false,
+        "clipboardWrite": false,
+        "systemMetrics": false,
+        "notifications": true
+      },
+      "presentation": {
+        "card": "standard",
+        "workspace": "app",
+        "islandActivity": true,
+        "popover": true,
+        "popoverWidth": 380,
+        "popoverHeight": 360,
+        "workspaceHeight": 360
+      },
+      "appearance": {
+        "background": "theme",
+        "font": "system",
+        "layout": "value",
+        "iconImage": "asset:fruit",
+        "animation": "none"
+      },
+      "settings": [
+        {
+          "key": "focusMinutes",
+          "title": "专注时长（分钟）",
+          "type": "number",
+          "default": "25",
+          "min": 1,
+          "max": 180
+        },
+        {
+          "key": "restMinutes",
+          "title": "休息时长（分钟）",
+          "type": "number",
+          "default": "5",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "view": {
+      "title": "专注中",
+      "value": "25:00",
+      "deadline": {
+        "id": "run1",
+        "at": "2026-11-24T12:25:00.000Z",
+        "event": "deadline"
+      },
+      "activity": {
+        "id": "timer",
+        "runId": "run1",
+        "template": "timer",
+        "state": "running",
+        "title": "专注",
+        "icon": "timer",
+        "clock": {
+          "deadlineId": "run1",
+          "durationSeconds": 1500
+        },
+        "open": {
+          "container": "newWindow",
+          "event": "quick"
+        },
+        "actions": [
+          {
+            "id": "pause",
+            "label": "暂停专注",
+            "symbol": "pause.fill",
+            "placement": "inline"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "pause",
+          "title": "暂停"
+        }
+      ]
+    }
+  },
+  {
+    "name": "undeclared-popover",
+    "valid": false,
+    "manifest": {
+      "id": "com.cliperx.focus",
+      "name": "番茄钟",
+      "version": "1.1.0",
+      "apiVersion": 11,
+      "author": "CliperX",
+      "description": "发条番茄：快捷计时、任务名称、长短休息与本地每日收获记录。",
+      "license": "MIT",
+      "symbol": "timer",
+      "sizes": [
+        "small",
+        "wide"
+      ],
+      "refreshSeconds": 3600,
+      "permissions": {
+        "network": [],
+        "openURL": false,
+        "clipboardWrite": false,
+        "systemMetrics": false,
+        "notifications": true
+      },
+      "presentation": {
+        "card": "standard",
+        "workspace": "app",
+        "islandActivity": true,
+        "popover": false,
+        "workspaceHeight": 360
+      },
+      "appearance": {
+        "background": "theme",
+        "font": "system",
+        "layout": "value",
+        "iconImage": "asset:fruit",
+        "animation": "none"
+      },
+      "settings": [
+        {
+          "key": "focusMinutes",
+          "title": "专注时长（分钟）",
+          "type": "number",
+          "default": "25",
+          "min": 1,
+          "max": 180
+        },
+        {
+          "key": "restMinutes",
+          "title": "休息时长（分钟）",
+          "type": "number",
+          "default": "5",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "view": {
+      "title": "专注中",
+      "value": "25:00",
+      "deadline": {
+        "id": "run1",
+        "at": "2026-11-24T12:25:00.000Z",
+        "event": "deadline"
+      },
+      "activity": {
+        "id": "timer",
+        "runId": "run1",
+        "template": "timer",
+        "state": "running",
+        "title": "专注",
+        "icon": "timer",
+        "clock": {
+          "deadlineId": "run1",
+          "durationSeconds": 1500
+        },
+        "open": {
+          "container": "popover",
+          "event": "quick"
+        },
+        "actions": [
+          {
+            "id": "pause",
+            "label": "暂停专注",
+            "symbol": "pause.fill",
+            "placement": "inline"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "pause",
+          "title": "暂停"
+        }
+      ]
+    }
+  },
+  {
+    "name": "failed-alert-on-running",
+    "valid": false,
+    "manifest": {
+      "id": "com.cliperx.focus",
+      "name": "番茄钟",
+      "version": "1.1.0",
+      "apiVersion": 11,
+      "author": "CliperX",
+      "description": "发条番茄：快捷计时、任务名称、长短休息与本地每日收获记录。",
+      "license": "MIT",
+      "symbol": "timer",
+      "sizes": [
+        "small",
+        "wide"
+      ],
+      "refreshSeconds": 3600,
+      "permissions": {
+        "network": [],
+        "openURL": false,
+        "clipboardWrite": false,
+        "systemMetrics": false,
+        "notifications": true
+      },
+      "presentation": {
+        "card": "standard",
+        "workspace": "app",
+        "islandActivity": true,
+        "popover": true,
+        "popoverWidth": 380,
+        "popoverHeight": 360,
+        "workspaceHeight": 360
+      },
+      "appearance": {
+        "background": "theme",
+        "font": "system",
+        "layout": "value",
+        "iconImage": "asset:fruit",
+        "animation": "none"
+      },
+      "settings": [
+        {
+          "key": "focusMinutes",
+          "title": "专注时长（分钟）",
+          "type": "number",
+          "default": "25",
+          "min": 1,
+          "max": 180
+        },
+        {
+          "key": "restMinutes",
+          "title": "休息时长（分钟）",
+          "type": "number",
+          "default": "5",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "view": {
+      "title": "专注中",
+      "value": "25:00",
+      "deadline": {
+        "id": "run1",
+        "at": "2026-11-24T12:25:00.000Z",
+        "event": "deadline"
+      },
+      "activity": {
+        "id": "timer",
+        "runId": "run1",
+        "template": "timer",
+        "state": "running",
+        "title": "专注",
+        "icon": "timer",
+        "clock": {
+          "deadlineId": "run1",
+          "durationSeconds": 1500
+        },
+        "open": {
+          "container": "popover",
+          "event": "quick"
+        },
+        "actions": [
+          {
+            "id": "pause",
+            "label": "暂停专注",
+            "symbol": "pause.fill",
+            "placement": "inline"
+          }
+        ],
+        "attention": {
+          "key": "bad",
+          "reason": "failed"
+        }
+      },
+      "actions": [
+        {
+          "id": "pause",
+          "title": "暂停"
+        }
+      ]
+    }
+  },
+  {
+    "name": "inline-action-must-be-declared",
+    "valid": false,
+    "manifest": {
+      "id": "com.cliperx.focus",
+      "name": "番茄钟",
+      "version": "1.1.0",
+      "apiVersion": 11,
+      "author": "CliperX",
+      "description": "发条番茄：快捷计时、任务名称、长短休息与本地每日收获记录。",
+      "license": "MIT",
+      "symbol": "timer",
+      "sizes": [
+        "small",
+        "wide"
+      ],
+      "refreshSeconds": 3600,
+      "permissions": {
+        "network": [],
+        "openURL": false,
+        "clipboardWrite": false,
+        "systemMetrics": false,
+        "notifications": true
+      },
+      "presentation": {
+        "card": "standard",
+        "workspace": "app",
+        "islandActivity": true,
+        "popover": true,
+        "popoverWidth": 380,
+        "popoverHeight": 360,
+        "workspaceHeight": 360
+      },
+      "appearance": {
+        "background": "theme",
+        "font": "system",
+        "layout": "value",
+        "iconImage": "asset:fruit",
+        "animation": "none"
+      },
+      "settings": [
+        {
+          "key": "focusMinutes",
+          "title": "专注时长（分钟）",
+          "type": "number",
+          "default": "25",
+          "min": 1,
+          "max": 180
+        },
+        {
+          "key": "restMinutes",
+          "title": "休息时长（分钟）",
+          "type": "number",
+          "default": "5",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "view": {
+      "title": "专注中",
+      "value": "25:00",
+      "deadline": {
+        "id": "run1",
+        "at": "2026-11-24T12:25:00.000Z",
+        "event": "deadline"
+      },
+      "activity": {
+        "id": "timer",
+        "runId": "run1",
+        "template": "timer",
+        "state": "running",
+        "title": "专注",
+        "icon": "timer",
+        "clock": {
+          "deadlineId": "run1",
+          "durationSeconds": 1500
+        },
+        "open": {
+          "container": "popover",
+          "event": "quick"
+        },
+        "actions": [
+          {
+            "id": "pause",
+            "label": "暂停专注",
+            "symbol": "pause.fill",
+            "placement": "inline"
+          }
+        ]
+      },
+      "actions": []
+    }
+  },
+  {
+    "name": "paused-cannot-leave-deadline-live",
+    "valid": false,
+    "manifest": {
+      "id": "com.cliperx.focus",
+      "name": "番茄钟",
+      "version": "1.1.0",
+      "apiVersion": 11,
+      "author": "CliperX",
+      "description": "发条番茄：快捷计时、任务名称、长短休息与本地每日收获记录。",
+      "license": "MIT",
+      "symbol": "timer",
+      "sizes": [
+        "small",
+        "wide"
+      ],
+      "refreshSeconds": 3600,
+      "permissions": {
+        "network": [],
+        "openURL": false,
+        "clipboardWrite": false,
+        "systemMetrics": false,
+        "notifications": true
+      },
+      "presentation": {
+        "card": "standard",
+        "workspace": "app",
+        "islandActivity": true,
+        "popover": true,
+        "popoverWidth": 380,
+        "popoverHeight": 360,
+        "workspaceHeight": 360
+      },
+      "appearance": {
+        "background": "theme",
+        "font": "system",
+        "layout": "value",
+        "iconImage": "asset:fruit",
+        "animation": "none"
+      },
+      "settings": [
+        {
+          "key": "focusMinutes",
+          "title": "专注时长（分钟）",
+          "type": "number",
+          "default": "25",
+          "min": 1,
+          "max": 180
+        },
+        {
+          "key": "restMinutes",
+          "title": "休息时长（分钟）",
+          "type": "number",
+          "default": "5",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "view": {
+      "title": "专注中",
+      "value": "25:00",
+      "activity": {
+        "id": "timer",
+        "runId": "run1",
+        "template": "timer",
+        "state": "paused",
+        "title": "专注",
+        "icon": "timer",
+        "clock": {
+          "durationSeconds": 1500,
+          "remainingSeconds": 1200
+        },
+        "open": {
+          "container": "popover",
+          "event": "quick"
+        },
+        "actions": [
+          {
+            "id": "pause",
+            "label": "暂停专注",
+            "symbol": "play.fill",
+            "placement": "inline"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "pause",
+          "title": "暂停"
+        }
+      ],
+      "deadline": {
+        "id": "run1",
+        "at": "2026-11-24T12:25:00.000Z",
+        "event": "deadline"
+      }
+    }
+  }
+]

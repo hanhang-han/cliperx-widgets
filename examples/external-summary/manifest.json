@@ -1,0 +1,62 @@
+{
+  "version": "0.1.0",
+  "apiVersion": 17,
+  "author": "CliperX",
+  "license": "MIT",
+  "symbol": "text.bubble",
+  "sizes": [
+    "small",
+    "wide"
+  ],
+  "refreshSeconds": 3600,
+  "permissions": {},
+  "presentation": {
+    "card": "standard",
+    "workspace": "app",
+    "popover": true,
+    "popoverWidth": 640,
+    "popoverHeight": 600
+  },
+  "settings": [],
+  "id": "com.cliperx.example.external-summary",
+  "name": "外部总结开发样例",
+  "description": "API17：同机定向写入封闭数据集，界面读取有界快照并保留截断提示。",
+  "platform": {
+    "datasets": [
+      {
+        "id": "summaries",
+        "title": "每日总结",
+        "recordSchema": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "summary": {
+              "type": "string",
+              "maxLength": 30000
+            }
+          },
+          "required": [
+            "date",
+            "summary"
+          ],
+          "additionalProperties": false
+        },
+        "maxRecords": 1000
+      }
+    ],
+    "operations": [
+      {
+        "id": "refresh",
+        "title": "刷新外部记录",
+        "eventID": "refreshSummary",
+        "origins": [
+          "ingress"
+        ],
+        "effects": []
+      }
+    ]
+  }
+}

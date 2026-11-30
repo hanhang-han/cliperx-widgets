@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - run: npm install --global typescript@5.8.2
       - run: npm test
       - run: node bin/check-catalog.mjs --download
   native:
@@ -20,3 +21,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: bash host/test-ai-core.sh
       - run: bash host/test-task.sh
+      - run: bash host/test-contract.sh

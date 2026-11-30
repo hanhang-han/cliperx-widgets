@@ -2,9 +2,13 @@ import SwiftUI
 
 struct WorkshopTextWorkbench: View {
     @ObservedObject var session: IslandAISession
+    var heightLimit: CGFloat = .greatestFiniteMagnitude
     @ObservedObject private var preferences = IslandWidgetPreferences.shared
     @State private var showsSettings = false
-    @State private var settingsPopoverID = UUID()
+    @State private var settingsSource: String?
+    @State private var followsOutput = true
+    @State private var copied = false
+    @State private var copyRevision = UUID()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var sourceTitle: String {
@@ -16,7 +20,10 @@ struct WorkshopTextWorkbench: View {
         }
     }
     private var original: String { session.currentResult?.original ?? session.materials.first?.content ?? "" }
-    private var contentHeight: CGFloat { min(session.textLayoutHeight, session.historyHeightLimit) }
+    private var contentHeight: CGFloat {
+        min(session.textLayoutHeight, session.historyHeightLimit,
+            max(0, heightLimit - WorkshopTextLayout.controlsHeight))
+    }
 
     var body: some View {
         Group {
@@ -37,21 +44,23 @@ struct WorkshopTextWorkbench: View {
                     .padding(.top, WorkshopTextLayout.topInset)
                     footer
                 }
-                .padding(.horizontal, 28)
+                .padding(.horizontal, IslandTaskLayout.contentInset)
                 .padding(.bottom, WorkshopTextLayout.bottomInset)
             }
         }
         .onPreferenceChange(WorkshopTextHeightKey.self) { session.updateTextLayout(height: $0) }
         .foregroundStyle(.primary)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: session.currentResult == nil)
-        .popover(isPresented: $showsSettings) {
-            WorkshopTextSettings(session: session) { showsSettings = false }
-                .onAppear { IslandAIWorkspace.shared.presentPopover(id: settingsPopoverID) { showsSettings = false } }
-                .onDisappear { IslandAIWorkspace.shared.clearPopover(id: settingsPopoverID) }
+        .islandPopover(isPresented: $showsSettings) {
+            WorkshopTextSettings(session: session, source: settingsSource) { showsSettings = false }
         }
-        .onChange(of: session.translationLanguage) { _, _ in session.textPreferencesChanged() }
-        .onChange(of: session.target) { _, _ in session.textPreferencesChanged() }
-        .onChange(of: session.action) { _, _ in session.textPreferencesChanged() }
+        .onChange(of: session.currentResult?.cacheKey) { _, _ in copied = false }
+        .onChange(of: session.busy) { _, busy in if busy { copied = false } }
+        .task(id: copyRevision) {
+            guard copied else { return }
+            do { try await Task.sleep(for: .milliseconds(1400)) } catch { return }
+            copied = false
+        }
     }
 
     private var readyView: some View {
@@ -65,7 +74,7 @@ struct WorkshopTextWorkbench: View {
                 .foregroundStyle(preferences.skin.accent)
                 .accessibilityHidden(true)
         }
-        .padding(.horizontal, 22)
+        .padding(.horizontal, IslandTaskLayout.contentInset)
         .frame(height: WorkshopTextLayout.readyHeight)
         .accessibilityElement(children: .combine)
     }
@@ -104,6 +113,12 @@ struct WorkshopTextWorkbench: View {
                     resultContent
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Color.clear.frame(height: 1).id("text-result-end")
+                        .background {
+                            GeometryReader { geometry in
+                                Color.clear.preference(key: WorkshopTextBottomKey.self,
+                                    value: geometry.frame(in: .named("text-result-viewport")).maxY)
+                            }
+                        }
                 }
                 .padding(.bottom, 7)
                 .background {
@@ -114,9 +129,14 @@ struct WorkshopTextWorkbench: View {
                 .id("text-result-start")
             }
             .scrollIndicators(.never)
-            .onChange(of: session.currentResult?.cacheKey) { _, _ in reader.scrollTo("text-result-start", anchor: .top) }
+            .coordinateSpace(name: "text-result-viewport")
+            .onPreferenceChange(WorkshopTextBottomKey.self) { followsOutput = $0 <= contentHeight + 54 }
+            .onChange(of: session.currentResult?.cacheKey) { _, _ in
+                followsOutput = true
+                reader.scrollTo("text-result-start", anchor: .top)
+            }
             .onChange(of: session.currentResult?.output) { _, _ in
-                if session.busy { reader.scrollTo("text-result-end", anchor: .bottom) }
+                if session.busy && followsOutput { reader.scrollTo("text-result-end", anchor: .bottom) }
             }
         }
         .frame(height: contentHeight)
@@ -128,7 +148,13 @@ struct WorkshopTextWorkbench: View {
             HStack(spacing: 2) {
                 Menu {
                     if session.action.needsModel {
-                        Picker("翻译源", selection: $session.target) {
+                        Picker("翻译源", selection: Binding(get: { session.target }, set: { source in
+                            if source == "compatible" { settingsSource = source; showsSettings = true }
+                            else if source != session.target {
+                                session.target = source
+                                session.textPreferencesChanged()
+                            }
+                        })) {
                             Text("灵剪").tag("lingjian")
                             Text("Codex").tag("codex")
                             Text("自定义源").tag("compatible")
@@ -138,7 +164,10 @@ struct WorkshopTextWorkbench: View {
                         }
                         Divider()
                     }
-                    Button(session.action == .translate ? "翻译设置…" : "文本处理设置…") { showsSettings = true }
+                    Button(session.action == .translate ? "翻译设置…" : "文本处理设置…") {
+                        settingsSource = nil
+                        showsSettings = true
+                    }
                 } label: {
                     HStack(spacing: 5) {
                         Text(session.action.needsModel ? sourceTitle : "本机")
@@ -153,16 +182,19 @@ struct WorkshopTextWorkbench: View {
                     .frame(width: 1, height: 14).padding(.horizontal, 4)
                     .accessibilityHidden(true)
                 Button {
-                    if session.busy { session.stop() } else { session.copyResult() }
+                    if session.busy { session.stop() }
+                    else {
+                        session.copyResult()
+                        copied = true
+                        copyRevision = UUID()
+                    }
                 } label: {
-                    Label(session.busy ? "停止" : "复制", systemImage: session.busy ? "stop.fill" : "doc.on.doc")
+                    Label(session.busy ? "停止" : copied ? "已复制" : "复制",
+                          systemImage: session.busy ? "stop.fill" : copied ? "checkmark" : "doc.on.doc")
                         .font(.system(size: 11, weight: .medium))
-                        .padding(.horizontal, 11).frame(height: 28)
-                        .background(preferences.skin.isDark ? Color(red: 0.86, green: 0.88, blue: 0.83) : preferences.skin.clipSurface,
-                                    in: RoundedRectangle(cornerRadius: 5))
                 }
-                .buttonStyle(ClipboardChromeButtonStyle(emphasis: .quiet, compact: true, radius: 5))
-                .environment(\.colorScheme, .light)
+                .buttonStyle(IslandControlStyle(role: .secondary))
+                .environment(\.colorScheme, preferences.skin.scheme)
                 .disabled(!session.busy && session.currentResult?.isComplete != true)
                 .help(session.busy ? "停止文本处理" : "复制结果")
                 .accessibilityLabel(session.busy ? "停止文本处理" : "复制文本处理结果")
@@ -178,7 +210,7 @@ struct WorkshopTextWorkbench: View {
         VStack(alignment: .leading, spacing: 10) {
             if let result = session.currentResult {
                 if !result.output.isEmpty {
-                    WorkshopAnswerView(text: result.output, sources: [], fontSize: 17)
+                    WorkshopAnswerView(text: result.output, sources: [], fontSize: 14.5)
                         .contextMenu {
                             Button("复制结果") { session.copyResult() }
                             Button("存为新片段") { session.saveResult() }
@@ -195,7 +227,7 @@ struct WorkshopTextWorkbench: View {
                         Text(result.error).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
                         Button("重试") { session.retryResult() }
                             .font(.system(size: 11, weight: .medium)).foregroundStyle(preferences.skin.accent)
-                            .buttonStyle(.plain)
+                            .buttonStyle(IslandControlStyle())
                     }
                     .foregroundStyle(.secondary)
                 }
@@ -206,98 +238,120 @@ struct WorkshopTextWorkbench: View {
     }
 }
 
-private struct WorkshopTextSettings: View {
+struct WorkshopTextSettings: View {
     @ObservedObject var session: IslandAISession
     let close: () -> Void
     @State private var endpoint: String
     @State private var model: String
     @State private var secret = ""
     @State private var instruction: String
+    @State private var action: WorkshopTextTransform
+    @State private var language: WorkshopTranslationLanguage
+    @State private var target: String
+    @State private var removesSecret = false
     @State private var error = ""
 
-    init(session: IslandAISession, close: @escaping () -> Void) {
+    init(session: IslandAISession, source: String? = nil, close: @escaping () -> Void) {
         self.session = session
         self.close = close
         _endpoint = State(initialValue: session.endpoint)
         _model = State(initialValue: session.model)
         _instruction = State(initialValue: session.instruction)
+        _action = State(initialValue: session.action)
+        _language = State(initialValue: session.translationLanguage)
+        _target = State(initialValue: source ?? session.target)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("文本处理").font(.system(size: 14, weight: .medium))
+                Text(session.usesModelTask ? "任务模型" : "文本处理").font(.system(size: 14, weight: .medium))
                 Spacer()
-                Button("完成") { save() }.buttonStyle(.plain).foregroundStyle(Color.accentColor)
+                Button("完成") { save() }.buttonStyle(IslandControlStyle(role: .primary))
             }
-            VStack(spacing: 12) {
-                Picker("默认动作", selection: $session.action) {
-                    ForEach(WorkshopTextTransform.allCases) { action in Text(action.title).tag(action) }
-                }
-                if session.action == .translate {
-                    Picker("目标语言", selection: $session.translationLanguage) {
-                        ForEach(WorkshopTranslationLanguage.allCases) { language in Text(language.title).tag(language) }
+            IslandBoundedScroll(maximumHeight: IslandTaskLayout.popoverHeightLimit - 80) {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(spacing: 12) {
+                        if !session.usesModelTask { Picker("默认动作", selection: $action) {
+                            ForEach(WorkshopTextTransform.allCases) { action in Text(action.title).tag(action) }
+                        }
+                        if action == .translate {
+                            Picker("目标语言", selection: $language) {
+                                ForEach(WorkshopTranslationLanguage.allCases) { language in
+                                    Text(language.title).tag(language)
+                                }
+                            }
+                        }
+                        }
+                        Picker("默认来源", selection: $target) {
+                            Text("灵剪").tag("lingjian")
+                            Text("Codex").tag("codex")
+                            Text("自定义源").tag("compatible")
+                            if ClipboardLocalModel.isAvailable || target == "apple" {
+                                Text("Apple Intelligence").tag("apple").disabled(!ClipboardLocalModel.isAvailable)
+                            }
+                        }
                     }
-                }
-                Picker("默认来源", selection: $session.target) {
-                    Text("灵剪").tag("lingjian")
-                    Text("Codex").tag("codex")
-                    Text("自定义源").tag("compatible")
-                    if ClipboardLocalModel.isAvailable || session.target == "apple" {
-                        Text("Apple Intelligence").tag("apple").disabled(!ClipboardLocalModel.isAvailable)
+                    .padding(12).background(.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 8))
+                    if target == "compatible" {
+                        TextField("完整 chat/completions 地址", text: $endpoint)
+                        TextField("模型名称", text: $model)
+                        SecureField("API Key，留空保留已存密钥", text: $secret)
+                        HStack {
+                            Text("密钥按接口地址保存在系统钥匙串").font(.system(size: 10)).foregroundStyle(.secondary)
+                            Spacer()
+                            Button(removesSecret ? "取消移除" : "移除密钥") {
+                                removesSecret.toggle()
+                                if removesSecret { secret = "" }
+                            }.buttonStyle(IslandControlStyle())
+                        }
                     }
+                    if target == "codex" {
+                        Text("使用本机 Codex 已登录账号调用模型服务")
+                            .font(.system(size: 10)).foregroundStyle(.secondary)
+                    }
+                    if action == .custom && !session.usesModelTask {
+                        TextField("处理要求", text: $instruction, axis: .vertical).lineLimit(2...4)
+                    }
+                    if !error.isEmpty { Text(error).font(.system(size: 10)).foregroundStyle(.secondary) }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(12).background(.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 8))
-            if session.target == "compatible" {
-                TextField("完整 chat/completions 地址", text: $endpoint)
-                TextField("模型名称", text: $model)
-                SecureField("API Key，留空保留已存密钥", text: $secret)
-                HStack {
-                    Text("密钥按接口地址保存在系统钥匙串").font(.system(size: 10)).foregroundStyle(.secondary)
-                    Spacer()
-                    Button("移除密钥") {
-                        do {
-                            try WorkshopModelKeychain.save("", endpoint: endpoint.trimmingCharacters(in: .whitespacesAndNewlines))
-                            secret = ""
-                            error = "密钥已移除"
-                        } catch { self.error = error.localizedDescription }
-                    }.buttonStyle(.plain)
-                }
-            }
-            if session.target == "codex" {
-                Text("使用本机 Codex 已登录账号调用模型服务")
-                    .font(.system(size: 10)).foregroundStyle(.secondary)
-            }
-            if session.action == .custom {
-                TextField("处理要求", text: $instruction, axis: .vertical).lineLimit(2...4)
-            }
-            if !error.isEmpty { Text(error).font(.system(size: 10)).foregroundStyle(.secondary) }
         }
         .font(.system(size: 11.5)).textFieldStyle(.roundedBorder)
-        .padding(18).frame(width: 360).foregroundStyle(.primary)
-        .onChange(of: endpoint) { _, _ in secret = ""; error = "" }
+        .islandPopoverSurface(width: 360)
+        .onChange(of: endpoint) { _, _ in
+            secret = ""; error = ""; removesSecret = false
+        }
     }
 
     private func save() {
         do {
-            guard instruction.count <= 500, session.action != .custom || !instruction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            guard session.usesModelTask || instruction.count <= 500 && (action != .custom || !instruction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) else {
                 throw WorkshopError.invalid("请填写 500 字以内的处理要求。")
             }
-            if session.target == "compatible" {
+            if target == "compatible" {
                 let address = endpoint.trimmingCharacters(in: .whitespacesAndNewlines)
                 let modelName = model.trimmingCharacters(in: .whitespacesAndNewlines)
                 _ = try WorkshopModelConfiguration.compatibleURL(endpoint: address, model: modelName)
-                if !secret.isEmpty { try WorkshopModelKeychain.save(secret, endpoint: address) }
+                if !secret.isEmpty || removesSecret { try WorkshopModelKeychain.save(secret, endpoint: address) }
                 session.endpoint = address
                 session.model = modelName
             }
             session.instruction = instruction
+            session.target = target
+            session.action = action
+            session.translationLanguage = language
             session.textPreferencesChanged()
             secret = ""
             close()
         } catch { self.error = error.localizedDescription }
     }
+}
+
+private struct WorkshopTextBottomKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
 private struct WorkshopTextHeightKey: PreferenceKey {

@@ -175,35 +175,147 @@ struct WorkshopModelConfiguration: Sendable {
     }
 }
 
+/// API 15 source resolution is independent of task sessions, clipboard material and conversation history.
+@MainActor enum WorkshopModelBridge {
+    static func sources(defaults: UserDefaults = .standard) -> [WorkshopModelSource] {
+        var sources = [WorkshopModelSource(id: "lingjian", name: "灵剪 AI", execution: "network")]
+        if ClipboardLocalModel.isAvailable {
+            sources.append(.init(id: "apple", name: "Apple 本机模型", execution: "local"))
+        }
+        if let configured = compatibleSource(defaults: defaults) { sources.append(configured.source) }
+        return sources
+    }
+
+    /// Resolve once at submission. Later settings changes cannot redirect an accepted request.
+    static func generator(for request: WorkshopModelRequest, defaults: UserDefaults = .standard) -> WorkshopModelRequestCoordinator.Generator {
+        let configuration: WorkshopModelConfiguration?
+        let failure: WorkshopModelFailure?
+        if request.sourceID == "lingjian" {
+            configuration = .init(provider: "lingjian", endpoint: "", model: "", secret: "")
+            failure = nil
+        } else if request.sourceID == "apple", ClipboardLocalModel.isAvailable {
+            configuration = .init(provider: "apple", endpoint: "", model: "", secret: "")
+            failure = nil
+        } else if let configured = compatibleSource(defaults: defaults), request.sourceID == configured.source.id {
+            configuration = .init(provider: "compatible", endpoint: configured.endpoint, model: configured.model,
+                                  secret: WorkshopModelKeychain.load(configured.endpoint))
+            failure = nil
+        } else {
+            configuration = nil
+            failure = request.sourceID.hasPrefix("compatible_") ? .sourceChanged : .unavailable
+        }
+        return {
+            guard let configuration else { throw failure ?? WorkshopModelFailure.unavailable }
+            // Custom generation receives exactly these two strings, never an IslandAISession pack/history.
+            return try await configuration.generate(action: .custom, input: request.input, instruction: request.instruction)
+        }
+    }
+
+    private static func compatibleSource(defaults: UserDefaults) -> (source: WorkshopModelSource, endpoint: String, model: String)? {
+        guard let savedEndpoint = defaults.string(forKey: "CliperX.widgetModel.endpoint"),
+              let savedModel = defaults.string(forKey: "CliperX.widgetModel.model") else { return nil }
+        let endpoint = savedEndpoint.trimmingCharacters(in: .whitespacesAndNewlines)
+        let model = savedModel.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = try? WorkshopModelConfiguration.compatibleURL(endpoint: endpoint, model: model) else { return nil }
+        let digest = SHA256.hash(data: Data((endpoint + "\0" + model).utf8)).map { String(format: "%02x", $0) }.joined()
+        let local = ["localhost", "127.0.0.1", "::1"].contains(url.host ?? "")
+        return (.init(id: "compatible_" + String(digest.prefix(32)), name: local ? "本机兼容 AI 接口" : "已配置的兼容 AI 来源",
+                      execution: local ? "local" : "network"), endpoint, model)
+    }
+}
+
 @MainActor
 final class WorkshopUsageService {
     static let shared = WorkshopUsageService()
     private var cache: [String: WorkshopUsageSnapshot] = [:]
+    private var balanceCache: [String: WorkshopDeepSeekBalance] = [:]
     private var errors: [String: String] = [:]
     private var checked: [String: Date] = [:]
-    private var jobs: [String: Task<WorkshopUsageSnapshot, Error>] = [:]
-    static let providers = ["codex", "claude"]
+    private var jobs: [String: Task<Void, Never>] = [:]
+    let didRefresh = PassthroughSubject<Void, Never>()
+    static let providers = ["codex", "claude", "deepseek"]
 
-    func context(provider: String, force: Bool = false) async -> [String: Any] {
-        guard Self.providers.contains(provider) else { return ["status": "unavailable", "error": "provider 配置请填写 codex 或 claude。"] }
-        if Date.now.timeIntervalSince(checked[provider] ?? .distantPast) >= (force ? 10 : 60) {
-            let job: Task<WorkshopUsageSnapshot, Error>
-            if let existing = jobs[provider] { job = existing }
-            else {
-                job = Task.detached(priority: .utility) { try Self.read(provider: provider) }
-                jobs[provider] = job
+    func context(provider: String, apiKey: String = "", force: Bool = false) async -> [String: Any] {
+        guard Self.providers.contains(provider) else { return ["status": "unavailable", "error": "provider 配置请填写 codex、claude 或 deepseek。"] }
+        if provider == "deepseek" { return await deepSeekContext(apiKey: apiKey, force: force) }
+        if jobs[provider] == nil, Date.now.timeIntervalSince(checked[provider] ?? .distantPast) >= (force ? 10 : 60) {
+            jobs[provider] = Task {
+                let job = Task.detached(priority: .utility) { try Self.read(provider: provider) }
+                do { cache[provider] = try await job.value; errors[provider] = nil }
+                catch { errors[provider] = error.localizedDescription }
+                checked[provider] = .now
+                jobs[provider] = nil
+                didRefresh.send()
             }
-            do { cache[provider] = try await job.value; errors[provider] = nil }
-            catch { errors[provider] = error.localizedDescription }
-            checked[provider] = .now
-            jobs[provider] = nil
         }
         var result: [String: Any] = ["provider": provider, "status": cache[provider] == nil ? "unavailable" : errors[provider] == nil ? "ready" : "stale"]
+        result["refreshing"] = jobs[provider] != nil
+        if jobs[provider] == nil, Date.now.timeIntervalSince(checked[provider] ?? .distantPast) < 10 {
+            result["refreshNote"] = "刚刚已检查"
+        }
         if let snapshot = cache[provider], let data = try? JSONEncoder().encode(snapshot), let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             result.merge(object) { _, new in new }
         }
         if let error = errors[provider] { result["error"] = error }
         return result
+    }
+
+    private func deepSeekContext(apiKey: String, force: Bool) async -> [String: Any] {
+        let secret = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !secret.isEmpty else {
+            return ["provider": "deepseek", "status": "unconfigured", "refreshing": false]
+        }
+        // Fingerprint the key so switching accounts never shows the previous balance.
+        let digest = SHA256.hash(data: Data(secret.utf8)).map { String(format: "%02x", $0) }.joined()
+        let key = "deepseek:" + digest.prefix(12)
+        if jobs[key] == nil, Date.now.timeIntervalSince(checked[key] ?? .distantPast) >= (force ? 10 : 60) {
+            jobs[key] = Task {
+                let job = Task.detached(priority: .utility) { try await Self.readDeepSeekBalance(secret) }
+                do { balanceCache[key] = try await job.value; errors[key] = nil }
+                catch { errors[key] = error.localizedDescription }
+                checked[key] = .now
+                jobs[key] = nil
+                didRefresh.send()
+            }
+        }
+        var result: [String: Any] = ["provider": "deepseek", "status": balanceCache[key] == nil ? "unavailable" : errors[key] == nil ? "ready" : "stale"]
+        result["refreshing"] = jobs[key] != nil
+        if let balance = balanceCache[key], let data = try? JSONEncoder().encode(balance),
+           let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            result.merge(object) { _, new in new }
+        }
+        if let error = errors[key] { result["error"] = error }
+        return result
+    }
+
+    nonisolated private static func readDeepSeekBalance(_ apiKey: String) async throws -> WorkshopDeepSeekBalance {
+        guard let url = URL(string: "https://api.deepseek.com/user/balance") else { throw WorkshopError.invalid("DeepSeek 余额接口地址无效。") }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.timeoutInterval = 15
+        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let data: Data, response: URLResponse
+        do { (data, response) = try await URLSession.shared.data(for: request) }
+        catch { throw WorkshopError.invalid("无法连接 DeepSeek 余额接口，请检查网络。") }
+        guard let http = response as? HTTPURLResponse else { throw WorkshopError.invalid("DeepSeek 余额接口返回异常。") }
+        guard http.statusCode == 200 else {
+            if http.statusCode == 401 || http.statusCode == 403 { throw WorkshopError.invalid("DeepSeek API Key 无效或已失效。") }
+            throw WorkshopError.invalid("DeepSeek 余额接口返回 \(http.statusCode)。")
+        }
+        guard data.count <= 65536, let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw WorkshopError.invalid("DeepSeek 余额返回格式无效。")
+        }
+        // Only amounts leave this boundary; the key itself never enters the snapshot.
+        let infos = object["balance_infos"] as? [[String: Any]] ?? []
+        let balances: [WorkshopUsageBalance] = infos.prefix(4).compactMap { info in
+            guard let currency = info["currency"] as? String, let total = info["total_balance"] as? String else { return nil }
+            return WorkshopUsageBalance(currency: String(currency.prefix(8)), total: String(total.prefix(32)),
+                                        granted: String((info["granted_balance"] as? String ?? "0").prefix(32)),
+                                        toppedUp: String((info["topped_up_balance"] as? String ?? "0").prefix(32)))
+        }
+        return WorkshopDeepSeekBalance(isAvailable: object["is_available"] as? Bool ?? false,
+                                       updatedAt: ISO8601DateFormatter().string(from: .now), balances: balances)
     }
 
     nonisolated private static func read(provider: String) throws -> WorkshopUsageSnapshot {
@@ -248,20 +360,22 @@ final class WorkshopUsageService {
 @MainActor
 final class WorkshopAIHost {
     static let shared = WorkshopAIHost()
-    func addContextItem(_ id: UUID) {
-        guard let instance = IslandWidgetPreferences.shared.configuration.widgets.first(where: { $0.kind == .community("com.cliperx.context-preparation") }) else {
-            ClipboardMonitor.shared.showToast("请先添加上下文准备组件。")
+    func addContextItem(_ id: UUID, toAgent: Bool = false) {
+        if !toAgent, let session = IslandAIWorkspace.shared.selection, session.mode == .context {
+            if !session.selected.contains(id), let material = try? ClipboardLibrary.shared.widgetContextMaterial(id: id, includeImages: true) {
+                session.toggle(material)
+            }
             return
         }
-        guard !WidgetWorkshopStore.shared.disabled.contains("com.cliperx.context-preparation") else { return }
-        let workspace = IslandAIWorkspace.shared
-        if workspace.active?.id != instance.id { workspace.toggle(id: instance.id, mode: .context) }
-        guard let material = try? ClipboardLibrary.shared.widgetContextMaterial(id: id, includeImages: true) else { return }
-        if let session = workspace.active, !session.selected.contains(id) { session.toggle(material) }
+        guard WidgetPluginRegistry.shared.firstInstance(for: "agent") != nil else {
+            ClipboardMonitor.shared.showToast("请先添加 Agent 组件。")
+            return
+        }
+        AgentService.shared.attachClipboard(id)
     }
+
     func addTextItem(_ id: UUID) -> Bool {
-        guard !WidgetWorkshopStore.shared.disabled.contains("com.cliperx.text-processing"),
-              let instance = IslandWidgetPreferences.shared.configuration.widgets.first(where: { $0.kind == .community("com.cliperx.text-processing") }),
+        guard let instance = WidgetPluginRegistry.shared.firstInstance(for: "text"),
               let material = try? ClipboardLibrary.shared.widgetContextMaterial(id: id) else { return false }
         let workspace = IslandAIWorkspace.shared
         if workspace.active?.id != instance.id || workspace.active?.mode != .text { workspace.toggle(id: instance.id, mode: .text) }
@@ -270,6 +384,7 @@ final class WorkshopAIHost {
     }
     func context(instance: WidgetInstance, permissions: WorkshopPermissions) async -> [String: Any] {
         var result: [String: Any] = [:]
+        if permissions.modelGeneration { result["model"] = ["sources": WorkshopModelBridge.sources().map(\.dictionary)] }
         if permissions.contextPreparation {
             let session = IslandAIWorkspace.shared.session(id: instance.id, mode: .context)
             session.refreshMaterials()
@@ -281,7 +396,19 @@ final class WorkshopAIHost {
             result["textProcessing"] = ["appleAvailable": ClipboardLocalModel.isAvailable,
                                         "actionTitle": session.action.title, "busy": session.busy]
         }
-        if permissions.aiUsage { result["aiUsage"] = await WorkshopUsageService.shared.context(provider: (instance.settings["provider"] ?? "codex").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) }
+        if permissions.aiUsage {
+            result["aiUsage"] = await WorkshopUsageService.shared.context(
+                provider: (instance.settings["provider"] ?? "codex").trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+                apiKey: instance.settings["deepseekKey"] ?? "")
+        }
+        if permissions.musicControl {
+            let music = IslandMusicProvider.shared
+            result["music"] = ["title": music.track.title, "artist": music.track.artist, "isPlaying": music.isPlaying]
+        }
+        if permissions.agentConversations {
+            let agent = AgentService.shared
+            result["agent"] = ["count": agent.entries.count, "running": agent.runningCount, "unread": agent.unreadCount]
+        }
         if permissions.collectionBasket {
             let basket = PasteQueueService.shared
             result["collectionBasket"] = ["count": basket.queueIDs.count,
@@ -293,11 +420,18 @@ final class WorkshopAIHost {
     }
     func perform(_ effect: WorkshopEffect, instance: WidgetInstance) async {
         switch effect.type {
-        case "context.prepare": IslandAIWorkspace.shared.toggle(id: instance.id, mode: .context)
-        case "text.process": IslandAIWorkspace.shared.toggle(id: instance.id, mode: .text)
-        case "basket.open": PasteQueueService.shared.togglePanel()
+        case "tool.open": WidgetPluginRegistry.shared.activate(instance)
+        case "context.prepare": WidgetPluginRegistry.shared.activate(instance, action: "prepare")
+        case "text.process": WidgetPluginRegistry.shared.activate(instance, action: "process")
+        case "basket.open": WidgetPluginRegistry.shared.activate(instance, action: "open")
+        case "agent.open": WidgetPluginRegistry.shared.activate(instance, action: "agent")
+        case "music.playPause": IslandMusicProvider.shared.togglePlayback()
+        case "music.previous": IslandMusicProvider.shared.previousTrack()
+        case "music.next": IslandMusicProvider.shared.nextTrack()
         case "aiUsage.refresh":
-            _ = await WorkshopUsageService.shared.context(provider: (instance.settings["provider"] ?? "codex").trimmingCharacters(in: .whitespacesAndNewlines).lowercased(), force: true)
+            _ = await WorkshopUsageService.shared.context(
+                provider: (instance.settings["provider"] ?? "codex").trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+                apiKey: instance.settings["deepseekKey"] ?? "", force: true)
         default: break
         }
     }

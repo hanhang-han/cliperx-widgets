@@ -1,0 +1,32 @@
+{
+  "id": "com.cliperx.example.native-app",
+  "name": "原生应用桥样例",
+  "version": "0.1.0",
+  "apiVersion": 18,
+  "author": "CliperX",
+  "description": "通过真实用户操作调用 state、records CRUD 与导航；原生回调经同一桥刷新列表和界面。",
+  "license": "MIT",
+  "symbol": "app.badge",
+  "sizes": [
+    "small",
+    "wide"
+  ],
+  "refreshSeconds": 3600,
+  "permissions": {},
+  "presentation": {
+    "card": "standard",
+    "workspace": "app",
+    "popover": true,
+    "popoverWidth": 780,
+    "popoverHeight": 680,
+    "workspaceHeight": 600
+  },
+  "application": {
+    "runtime": "native",
+    "capabilities": [
+      "state",
+      "records",
+      "navigation"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "com.cliperx.styled-card",
+  "name": "照片卡",
+  "version": "0.1.0",
+  "apiVersion": 6,
+  "author": "CliperX",
+  "description": "用自己的图片和文字，留下值得记住的一刻。",
+  "license": "MIT",
+  "symbol": "text.alignleft",
+  "sizes": [
+    "wide",
+    "small"
+  ],
+  "refreshSeconds": 60,
+  "permissions": {
+    "network": [],
+    "openURL": false,
+    "clipboardWrite": false,
+    "systemMetrics": false
+  },
+  "settings": [
+    {
+      "key": "message",
+      "title": "卡片文字",
+      "default": "留住这一刻",
+      "type": "text"
+    },
+    {
+      "key": "title",
+      "title": "标题",
+      "default": "我的照片",
+      "type": "text"
+    }
+  ],
+  "appearance": {
+    "iconImage": "asset:logo",
+    "background": "image",
+    "backgroundImage": "asset:photo",
+    "foreground": "light",
+    "font": "rounded",
+    "layout": "standard",
+    "animation": "pulse"
+  }
+}

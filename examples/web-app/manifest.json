@@ -1,0 +1,15 @@
+{
+  "id": "com.cliperx.example.web-app",
+  "name": "小应用实验室",
+  "version": "0.1.0",
+  "apiVersion": 18,
+  "author": "CliperX",
+  "description": "随包 Web 小应用：导航、记录 CRUD、附件、用户输入的动态请求、流、定时与事件、画布手势和资源控制。",
+  "license": "MIT",
+  "symbol": "square.stack.3d.up",
+  "sizes": ["small", "wide"],
+  "refreshSeconds": 3600,
+  "permissions": { "network": ["example.com"] },
+  "presentation": { "card": "standard", "workspace": "app", "popover": true, "popoverWidth": 1000, "popoverHeight": 760, "workspaceHeight": 600 },
+  "application": { "runtime": "web", "entry": "index.html", "capabilities": ["state", "records", "attachments", "network", "timers", "events", "navigation", "resources"] }
+}

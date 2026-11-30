@@ -1,0 +1,13 @@
+{
+  "id": "com.cliperx.example.disk-capacity",
+  "name": "磁盘容量开发样例",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "author": "CliperX",
+  "description": "只读主目录所在卷的容量快照，明确重要使用可用容量与更新时间；缺失字段显示暂不可用。",
+  "license": "MIT",
+  "symbol": "internaldrive",
+  "sizes": ["small", "wide"],
+  "refreshSeconds": 60,
+  "permissions": { "systemMetrics": true }
+}

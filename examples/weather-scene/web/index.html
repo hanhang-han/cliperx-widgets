@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>天色</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="weather-core.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="weather-app" class="weather-app" aria-label="天色天气">
+    <canvas id="weather-canvas" class="sky" aria-hidden="true"></canvas>
+    <section id="home-view" class="home-view" aria-label="当前天气">
+      <div id="current-view" hidden>
+        <button id="change-city" class="city" type="button" aria-label="更换城市"><span id="city-name" class="name"></span><span class="chevron" aria-hidden="true">⌄</span></button>
+        <div class="reading">
+          <div id="temperature" class="temperature">—</div>
+          <div class="conditions"><div id="weather-label" class="status"></div><div id="feels" class="feels"></div></div>
+          <button id="expired-refresh" class="action primary" type="button" hidden>刷新天气</button>
+        </div>
+        <div id="range" class="range"><div><span>最低</span><b id="low">—</b></div><div><span>最高</span><b id="high">—</b></div></div>
+        <div class="bottom"><div><span id="timestamp"></span> <a id="source-weather" href="https://open-meteo.com/" title="天气来源 Open-Meteo，CC BY 4.0；城市检索 GeoNames">· Open-Meteo</a></div><button id="refresh" class="refresh" type="button" aria-label="刷新天气">↻</button></div>
+      </div>
+      <div id="empty-view" class="empty-view">
+        <svg class="empty-symbol" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="1.2"/><ellipse cx="18" cy="18" rx="6" ry="14" stroke="currentColor" stroke-width="1.2"/><path d="M4 18h28M6 11h24M6 25h24" stroke="currentColor" stroke-width="1.2"/></svg>
+        <h1>选择城市</h1>
+        <div class="empty-actions"><button id="first-search" class="action primary" type="button"><span aria-hidden="true">⌕</span> 搜索城市</button><button id="first-location" class="action plain" type="button" title="获取一次近似位置用于查询天气，不持续追踪；坐标会发送给 Open-Meteo。"><span aria-hidden="true">◎</span> 当前位置</button></div>
+      </div>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <button id="connection-retry" class="connection-retry plain" type="button" hidden>重试连接</button>
+    </section>
+    <section id="city-view" class="city-view" aria-labelledby="city-heading" hidden>
+      <button id="city-back" class="back" type="button" aria-label="返回天气">‹</button><h2 id="city-heading" class="page-title">选择城市</h2>
+      <form id="search-form" class="search"><input id="query" type="search" maxlength="80" autocomplete="off" placeholder="城市或地区" aria-label="搜索城市"><button id="use-location" class="locate" type="button" title="获取一次近似位置用于查询天气，不持续追踪；首次使用由 macOS 请求授权，坐标会发送给 Open-Meteo。"><span aria-hidden="true">◎</span>使用当前位置</button></form>
+      <div id="results" class="results" aria-live="polite"></div>
+      <div id="location-info" class="location-info" hidden><div class="pending-row"><span class="spinner" aria-hidden="true"></span><span>定位中</span><button class="purpose" type="button" aria-label="定位用途：只获取一次近似位置用于查询天气，不持续追踪；坐标会发送给 Open-Meteo" title="只获取一次近似位置用于查询天气，不持续追踪；坐标会发送给 Open-Meteo。">ⓘ</button></div><button id="cancel-location" class="plain" type="button">取消</button></div>
+      <p id="search-note" class="search-note" role="status" hidden></p>
+      <button id="settings-open" class="display-entry" type="button">显示与提醒 <span aria-hidden="true">›</span></button>
+    </section>
+    <section id="settings-view" class="settings-view" aria-labelledby="settings-heading" hidden>
+      <button id="settings-back" class="back" type="button" aria-label="返回选择城市">‹</button><h2 id="settings-heading" class="page-title">显示与提醒</h2>
+      <div class="setting-list">
+        <label class="setting-row"><span>收起时显示天气</span><input id="summary-toggle" class="switch" type="checkbox" aria-label="收起时显示天气"></label>
+        <label class="setting-row"><span>降雨提醒<small>未来一小时可能降雨时</small></span><select id="rain-channel" aria-label="降雨提醒方式"><option value="off">关闭</option><option value="system">系统通知</option><option value="island">岛内提示</option></select></label>
+        <div id="permission-line" class="permission-line" hidden><span id="permission-status"></span><button id="request-permission" type="button">开启系统通知</button></div>
+      </div>
+      <p id="settings-feedback" class="settings-feedback" role="status" hidden></p>
+      <div class="settings-note">普通更新、断网和缓存过期不提醒。<br><a id="source-settings" href="https://open-meteo.com/">Open-Meteo · CC BY 4.0</a> · GeoNames</div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "id": "com.cliperx.example.web-starter",
+  "name": "随手记",
+  "version": "0.1.0",
+  "apiVersion": 18,
+  "author": "CliperX",
+  "description": "直接写下内容，保存到当前组件。",
+  "license": "MIT",
+  "symbol": "square.and.pencil",
+  "sizes": ["small", "wide"],
+  "refreshSeconds": 3600,
+  "permissions": { "network": [] },
+  "presentation": { "card": "standard", "workspace": "app", "popover": true, "popoverWidth": 420, "popoverHeight": 320, "workspaceHeight": 320 },
+  "application": { "runtime": "web", "entry": "index.html", "capabilities": ["state"] }
+}

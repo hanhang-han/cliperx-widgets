@@ -1,0 +1,5 @@
+{
+  "category": "productivity",
+  "readme": "包内定义界面与业务，输入内容保存在此组件实例中。",
+  "minAppVersion": "4.0.17"
+}

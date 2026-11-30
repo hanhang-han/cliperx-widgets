@@ -7,6 +7,7 @@ struct IslandAIWorkbench: View {
     @ObservedObject private var ai = IslandAIWorkspace.shared
     @State private var threadsPopoverID = UUID()
     @State private var showsThreads = false
+    @State private var showsModelSettings = false
 
     private var taskHeight: CGFloat { allocatedHeight ?? ai.extraHeight }
     private var bodyHeight: CGFloat { max(0, taskHeight - IslandTaskLayout.chromeHeight) }
@@ -40,14 +41,19 @@ struct IslandAIWorkbench: View {
 
     private var taskHeader: some View {
         HStack(spacing: IslandLayoutSpacing.actionGap) {
+            IslandTaskIcon(symbol: session.mode == .context ? "text.bubble" : "character.bubble",
+                           tint: session.mode == .context ? .blue : .violet)
             Text(session.taskName.isEmpty ? (session.mode == .context ? "上下文" : "翻译") : session.taskName)
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.secondary)
+                .font(.system(size: 12, weight: .medium))
                 .lineLimit(1)
             Rectangle().fill(.primary.opacity(0.09)).frame(width: 1, height: 12)
                 .accessibilityHidden(true)
             if session.mode == .context {
-                conversationSelector
+                if session.usesModelTask {
+                    Button("模型设置") { showsModelSettings = true }
+                        .buttonStyle(IslandControlStyle()).disabled(session.busy)
+                        .popover(isPresented: $showsModelSettings) { WorkshopTextSettings(session: session) { showsModelSettings = false } }
+                } else { conversationSelector }
             } else if session.action == .translate {
                 Menu {
                     Picker("目标语言", selection: $session.translationLanguage) {
@@ -105,7 +111,7 @@ struct IslandAIWorkbench: View {
 
     private var contextComposer: some View {
         WorkshopContextComposerView(session: session, busy: session.busy, canSend: session.canSend,
-                                    onSend: session.send, onStop: session.stop)
+                                    onSend: session.send, onStop: session.stop, leadingControls: EmptyView())
     }
 
     private var conversationSelector: some View {
@@ -171,12 +177,19 @@ struct IslandAIWorkbench: View {
 
 }
 
-struct WorkshopContextComposerView: View {
+struct WorkshopContextComposerView<LeadingControls: View>: View {
     @ObservedObject var session: IslandAISession
     let busy: Bool
     let canSend: Bool
     let onSend: () -> Void
     var onStop: (() -> Void)? = nil
+    var canSendWhileBusy = false
+    var onQueue: (() -> Void)? = nil
+    var tracksLayout = true
+    var onPasteAttachments: (() -> Void)? = nil
+    var showsMCPControl = true
+    var surface: Color? = nil
+    var leadingControls: LeadingControls
     @ObservedObject private var preferences = IslandWidgetPreferences.shared
     @State private var showsMaterials = false
     @State private var materialsPopoverID = UUID()
@@ -193,16 +206,32 @@ struct WorkshopContextComposerView: View {
             if !session.selected.isEmpty {
                 contextAttachments
             }
-            TextField(session.taskDefinition == nil ? "询问 Codex…" : "补充要求（可选）…", text: $session.question, axis: .vertical)
-                .font(.system(size: 14)).textFieldStyle(.plain).focused($inputFocused)
-                .lineLimit(1...3).frame(minHeight: 22, alignment: .topLeading)
-                .accessibilityLabel("Codex 问题输入")
+            if let onPasteAttachments {
+                WorkshopAgentInput(text: $session.question, onSend: { if canSend { onSend() } }, onPasteAttachments: onPasteAttachments,
+                                   onFocusChange: { inputFocused = $0 })
+                    .overlay(alignment: .topLeading) {
+                        if session.question.isEmpty {
+                            Text("向 Agent 提问…").font(.system(size: 14)).foregroundStyle(.secondary)
+                                .padding(.top, 5).allowsHitTesting(false)
+                        }
+                    }
+                    .frame(height: min(110, max(42, CGFloat(session.question.components(separatedBy: "\n").count) * 20 + 8)))
+                    .accessibilityLabel("Agent 消息输入")
+            } else {
+                TextField(session.taskDefinition == nil ? "询问 Codex…" : "补充要求（可选）…", text: $session.question, axis: .vertical)
+                    .font(.system(size: 14)).textFieldStyle(.plain).focused($inputFocused)
+                    .lineLimit(1...3).frame(minHeight: 22, alignment: .topLeading)
+                    .accessibilityLabel("Codex 问题输入")
+            }
             HStack(spacing: 12) {
-                Toggle("灵剪 MCP", isOn: $session.useMCP)
-                    .toggleStyle(.switch).controlSize(.mini).fixedSize()
-                    .font(.system(size: 10)).foregroundStyle(.secondary).disabled(busy)
-                    .accessibilityLabel("本次问答使用灵剪 MCP")
-                    .help("允许 Codex 只读搜索和读取灵剪历史，所选文字和图片随问题发送。")
+                leadingControls
+                if showsMCPControl && !session.usesModelTask {
+                    Toggle("灵剪 MCP", isOn: $session.useMCP)
+                        .toggleStyle(.switch).controlSize(.mini).fixedSize()
+                        .font(.system(size: 10)).foregroundStyle(.secondary).disabled(busy)
+                        .accessibilityLabel("本次问答使用灵剪 MCP")
+                        .help("允许 Codex 只读搜索和读取灵剪历史，所选文字和图片随问题发送。")
+                }
                 Spacer(minLength: 0)
                 if busy {
                     if let onStop {
@@ -211,17 +240,23 @@ struct WorkshopContextComposerView: View {
                     } else {
                         ProgressView().controlSize(.mini).frame(width: 28, height: 28)
                     }
-                } else {
+                }
+                if !busy || canSendWhileBusy {
+                    if busy, let onQueue {
+                        Button(action: onQueue) { Image(systemName: "text.badge.plus") }
+                            .buttonStyle(IslandControlStyle(role: .secondary, iconOnly: true)).disabled(!canSend)
+                            .help("排队，在当前任务完成后发送")
+                    }
                     Button(action: onSend) { Image(systemName: "arrow.up").font(.system(size: 14, weight: .semibold)) }
                         .buttonStyle(IslandControlStyle(role: .primary, iconOnly: true))
                         .keyboardShortcut(.return, modifiers: .command).disabled(!canSend)
-                        .accessibilityLabel("发送问题并在岛内查看 Codex 回答").help("发送 · ⌘↵")
+                        .accessibilityLabel("发送任务并在岛内查看回答").help("发送 · ⌘↵")
                 }
             }.frame(height: IslandLayoutSpacing.rowButtonSize)
             if !session.contextFeedback.isEmpty { contextFeedback }
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
-        .background(preferences.skin.clipSurface.opacity(inputFocused ? 1 : 0.55),
+        .background(surface ?? preferences.skin.clipSurface.opacity(inputFocused ? 1 : 0.55),
                     in: RoundedRectangle(cornerRadius: 12))
         .overlay {
             RoundedRectangle(cornerRadius: 12)
@@ -233,7 +268,7 @@ struct WorkshopContextComposerView: View {
         .background {
             GeometryReader { geometry in Color.clear.preference(key: WorkshopComposerHeightKey.self, value: geometry.size.height) }
         }
-        .onPreferenceChange(WorkshopComposerHeightKey.self) { session.updateContextLayout(composerHeight: $0) }
+        .onPreferenceChange(WorkshopComposerHeightKey.self) { if tracksLayout { session.updateContextLayout(composerHeight: $0) } }
         .onChange(of: session.question) { _, _ in session.changed() }
         .onChange(of: session.taskParameters) { _, _ in session.changed() }
         .onChange(of: session.budget) { _, _ in session.updateContextEstimate(); session.changed() }
@@ -246,17 +281,10 @@ struct WorkshopContextComposerView: View {
     private func taskControls(_ task: WorkshopTaskDefinition) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(task.parameters, id: \.key) { parameter in
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(parameter.title + (parameter.required == true ? " · 必填" : ""))
-                        .font(.system(size: 10.5)).foregroundStyle(.secondary)
-                    TextField(parameter.title, text: Binding(
-                        get: { session.taskParameters[parameter.key] ?? parameter.defaultValue },
-                        set: { session.taskParameters[parameter.key] = $0 }
-                    ))
-                    .textFieldStyle(.plain).font(.system(size: 12))
-                    .padding(6).background(.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 5))
-                    .disabled(busy)
-                }
+                WorkshopFieldEditor(field: parameter, value: Binding(
+                    get: { session.taskParameters[parameter.key] ?? parameter.defaultValue },
+                    set: { session.taskParameters[parameter.key] = $0 }
+                )).disabled(busy)
             }
             DisclosureGroup("任务指令与输入要求") {
                 VStack(alignment: .leading, spacing: 5) {
@@ -319,7 +347,7 @@ struct WorkshopContextComposerView: View {
             Button { session.remove(id) } label: {
                 Image(systemName: "xmark").font(.system(size: 8, weight: .medium)).foregroundStyle(.secondary).frame(width: 24, height: 27)
             }.buttonStyle(IslandControlStyle(role: .inline)).accessibilityLabel("移除 \(material?.title ?? "已失效材料")")
-        }.background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 6))
+        }.background(IslandTint.blue.surface(in: preferences.skin), in: RoundedRectangle(cornerRadius: 7))
     }
 
     private func revealMaterial(_ id: UUID) {
@@ -416,7 +444,7 @@ struct WorkshopContextComposerView: View {
     }
 }
 
-private struct WorkshopComposerHeightKey: PreferenceKey {
+struct WorkshopComposerHeightKey: PreferenceKey {
     static let defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }

@@ -1,0 +1,51 @@
+{
+  "version": "0.1.0",
+  "apiVersion": 17,
+  "author": "CliperX",
+  "license": "MIT",
+  "symbol": "text.bubble",
+  "sizes": [
+    "small",
+    "wide"
+  ],
+  "refreshSeconds": 3600,
+  "permissions": {},
+  "presentation": {
+    "card": "standard",
+    "workspace": "app",
+    "popover": true,
+    "popoverWidth": 640,
+    "popoverHeight": 600
+  },
+  "settings": [],
+  "id": "com.cliperx.example.local-report",
+  "name": "本地报告开发样例",
+  "description": "API17：固定任务参数与安装者选择的程序分离，执行回执仅写入实例状态。",
+  "platform": {
+    "operations": [
+      {
+        "id": "report",
+        "title": "读取磁盘用量报告",
+        "eventID": "runReport",
+        "origins": [
+          "user"
+        ],
+        "effects": [
+          "exec.request"
+        ],
+        "localExecutionTaskID": "disk-report"
+      }
+    ],
+    "localExecution": [
+      {
+        "id": "disk-report",
+        "title": "磁盘用量报告（安装者选择程序）",
+        "arguments": [
+          "-h"
+        ],
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 65536
+      }
+    ]
+  }
+}

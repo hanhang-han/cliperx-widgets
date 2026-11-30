@@ -54,7 +54,7 @@ test('background effects and undeclared permissions are rejected before executio
 });
 
 test('invalid identifiers, sizes, intervals and duplicate settings cannot be packaged', () => {
-  for (const patch of [{ id: '../unsafe' }, { apiVersion: 5 }, { version: 'latest' }, { sizes: ['large'] }, { refreshSeconds: 0 },
+  for (const patch of [{ id: '../unsafe' }, { apiVersion: 99 }, { version: 'latest' }, { sizes: ['large'] }, { refreshSeconds: 0 },
     { settings: [{ key: 'x', title: 'X', default: '' }, { key: 'x', title: 'X', default: '' }] }]) {
     assert.throws(() => validateManifest({ ...focus.manifest, ...patch }));
   }
@@ -215,7 +215,7 @@ test('API 3 native templates validate and pack without a JavaScript file', async
 });
 
 test('native presentation, events and actions enforce matching capability permissions', () => {
-  const music = { ...focus.manifest, apiVersion: 3,
+  const music = { ...focus.manifest, settings: [], apiVersion: 3,
     permissions: { ...focus.manifest.permissions, musicControl: true },
     presentation: { card: 'music', multipleInstances: false }, subscriptions: ['music'] };
   assert.equal(validateManifest(music).presentation.card, 'music');
@@ -233,7 +233,7 @@ test('native presentation, events and actions enforce matching capability permis
 
 
 test('catalog origins and CC Switch declarations stay aligned with the host', () => {
-  const manifest = validateManifest({ ...focus.manifest, apiVersion: 3,
+  const manifest = validateManifest({ ...focus.manifest, settings: [], apiVersion: 3,
     permissions: { ...focus.manifest.permissions, providerConfiguration: true },
     presentation: { card: 'ccswitch' } });
   assert.equal(manifest.permissions.providerConfiguration, true);
@@ -246,4 +246,36 @@ test('catalog origins and CC Switch declarations stay aligned with the host', ()
   assert.throws(() => validateEntry(structuredClone(local)));
   assert.equal(validateEntry(local, { packageOrigin: 'http://127.0.0.1:3001' }).packageURL, local.packageURL);
   assert.throws(() => validateMetadata({ screenshots: ['http://example.com/image.png'] }));
+});
+
+test('API 13 secret fields, authenticated sources and system actions stay bounded', () => {
+  const base = {
+    ...focus.manifest,
+    apiVersion: 13,
+    permissions: { ...focus.manifest.permissions, network: ['api.example.com'], http: { methods: ['GET', 'POST'], secrets: ['API_KEY'] }, actions: ['volume'], shortcuts: true },
+    settings: [...(focus.manifest.settings ?? []), { key: 'API_KEY', title: 'Key', type: 'secret', default: '' }],
+    sources: { echo: { url: 'https://api.example.com/anything', method: 'POST', headers: { 'X-Test': '{{secret.API_KEY}}' }, body: '{}' } }
+  };
+  const manifest = validateManifest(base);
+  assert.equal(manifest.sources.echo.method, 'POST');
+  assert.deepEqual(manifest.permissions.http, { methods: ['GET', 'POST'], secrets: ['API_KEY'] });
+  for (const patch of [
+    { settings: [...base.settings, { key: 'OTHER', title: 'Other', type: 'secret', default: '' }] },
+    { settings: [{ key: 'API_KEY', title: 'Key', type: 'secret', default: 'oops' }] },
+    { sources: { echo: { url: 'https://api.example.com/x', method: 'PATCH' } } },
+    { sources: { echo: { url: 'https://api.example.com/x', headers: { Bad: 'x\ny' } } } },
+    { permissions: { ...base.permissions, http: null } }
+  ]) assert.throws(() => validateManifest({ ...base, ...patch }));
+  const result = { view: { title: 't', value: 'v' }, state: {}, effects: [{ type: 'system.volume', value: '35' }] };
+  assert.equal(validateResult(result, manifest, 'raise').effects.length, 1);
+  assert.throws(() => validateResult({ ...result, effects: [{ type: 'system.volume', value: '150' }] }, manifest, 'raise'));
+  assert.throws(() => validateResult({ ...result, effects: [{ type: 'shortcut.run', value: 'x' }] }, manifest));
+});
+
+test('catalog categories cover the API 13 taxonomy and reject unknown values', () => {
+  for (const category of ['clipboard', 'ai', 'productivity', 'system', 'monitor', 'developer', 'content', 'lifestyle', 'other']) {
+    assert.equal(validateMetadata({ category }).category, category);
+  }
+  assert.throws(() => validateMetadata({ category: 'monitoring' }));
+  assert.throws(() => validateMetadata({ category: 'dev-tools' }));
 });

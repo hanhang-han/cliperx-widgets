@@ -20,19 +20,21 @@ defineWidget({
     const name = provider === 'codex' ? 'Codex' : provider === 'claude' ? 'Claude' : provider.slice(0, 30);
     const windows = usage?.windows || [];
     const main = [...windows].sort((first, second) => second.usedPercent - first.usedPercent)[0];
-    const details = windows.flatMap((window, index) => [
-      { label: `${index + 1} · ${windowLabel(window)}`, value: `剩余 ${Math.round(100 - window.usedPercent)}%` },
-      { label: `${index + 1} · 重置`, value: window.resetsAt || '暂未提供' }
-    ]);
-    if (usage?.updatedAt) details.push({ label: '数据更新', value: usage.updatedAt });
+    const details = windows.slice(0, 12).map((window, index) => ({
+      label: `${index + 1} · ${windowLabel(window)}`,
+      value: `剩余 ${Math.round(100 - window.usedPercent)}% · ${resetLabel(context.now, window.resetsAt)}`
+    }));
+    if (usage?.updatedAt) details.push({ label: '数据更新', value: new Date(usage.updatedAt).toLocaleString() });
+    if (usage?.refreshNote) details.push({ label: '刷新', value: usage.refreshNote });
     if (usage?.error) details.push({ label: '读取状态', value: String(usage.error).slice(0, 500) });
     return {
       title: main ? `${name} · ${windowLabel(main)}` : `${name} 用量`,
-      value: main ? `剩余 ${Math.round(100 - main.usedPercent)}%` : '暂不可用',
-      subtitle: main ? `${resetLabel(context.now, main.resetsAt)}${usage.status === 'stale' ? ' · 缓存' : ''}` : '检查 CodexBar 账户连接',
+      compactTitle: name,
+      value: main ? `剩余 ${Math.round(100 - main.usedPercent)}%` : usage?.refreshing ? '读取中…' : '暂不可用',
+      subtitle: usage?.refreshing ? '正在读取用量' : main ? `${resetLabel(context.now, main.resetsAt)}${usage.status === 'stale' ? ' · 缓存' : ''}` : '检查 CodexBar 账户连接',
       symbol: 'chart.bar',
       details,
-      actions: [{ id: 'refresh', title: '刷新用量' }]
+      actions: usage?.refreshing ? [] : [{ id: 'refresh', title: '刷新用量' }]
     };
   },
   onAction(action) {

@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light dark;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-synthesis: none;
+  --ink: #28332f;
+  --muted: #79837c;
+  --line: #dce3dc;
+  --input: rgba(255, 255, 255, .54);
+  --accent: #426d55;
+  --error: #a04738;
+  --host-controls-width: 100px;
+  --host-controls-height: 44px;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; }
+body { color: var(--ink); background: transparent; }
+main { height: 100%; padding: 18px 20px; }
+form { height: 100%; display: grid; grid-template-rows: auto minmax(80px, 1fr) auto; gap: 10px; }
+label {
+  display: block;
+  max-width: calc(100% - var(--host-controls-width));
+  min-height: calc(var(--host-controls-height) - 18px);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+}
+textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 80px;
+  resize: none;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: inherit;
+  background: var(--input);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.65;
+}
+textarea::placeholder { color: var(--muted); }
+textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.save-row { display: flex; align-items: center; gap: 10px; min-height: 29px; }
+#status { flex: 1; min-width: 0; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+#status[data-error="true"] { color: var(--error); }
+button { flex-shrink: 0; padding: 7px 13px; border: 0; border-radius: 5px; color: white; background: var(--accent); font: inherit; font-size: 11px; cursor: pointer; }
+button:hover:not(:disabled) { filter: brightness(.94); }
+button:disabled { opacity: .45; cursor: default; }
+button.retry { background: none; color: var(--accent); padding: 5px 0; }
+[hidden] { display: none !important; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e8ede7; --muted: #a2aca2; --line: #455248; --input: rgba(12, 24, 17, .15); --accent: #7ba98b; --error: #eca394; }
+  button:not(.retry) { color: #14271c; }
+}
