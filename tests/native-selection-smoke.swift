@@ -137,6 +137,14 @@ enum WorkshopContextInput {
 }
 
 @main struct IslandAISelectionSmoke {
+    @MainActor static func waitUntil(_ condition: () -> Bool) async throws {
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: .seconds(5))
+        while !condition() {
+            precondition(clock.now < deadline, "Timed out waiting for the asynchronous fixture")
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+    }
     @MainActor static func main() async throws {
         let directory = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         let library = ClipboardLibrary.shared
@@ -149,7 +157,7 @@ enum WorkshopContextInput {
         context.send()
         context.toggle(second)
         context.question = "Next question stays in the draft"
-        try await Task.sleep(nanoseconds: 200_000_000)
+        try await waitUntil { !context.busy }
         precondition(context.turns.count == 1 && context.turns[0].isComplete && context.turns[0].answer == "synthetic answer")
         precondition(context.selected == [second.id] && context.question == "Next question stays in the draft")
         precondition(WorkshopCodexConversation.inputs.count == 1 && !(WorkshopCodexConversation.inputs[0][0]["text"] as! String).contains(second.content))
@@ -161,29 +169,29 @@ enum WorkshopContextInput {
 
         let historyThread = try WorkshopCodexThread(["id": UUID().uuidString, "name": "Selected real-style history", "modelProvider": "openai"])
         context.selectConversation(historyThread)
-        try await Task.sleep(nanoseconds: 20_000_000)
+        try await waitUntil { !context.loadingHistory }
         precondition(context.historyMessages.count == 2 && context.turns.isEmpty)
         context.clearSelection(); context.question = "Follow up on that answer"; context.useMCP = true
         precondition(context.canSend)
         context.send()
-        try await Task.sleep(nanoseconds: 150_000_000)
+        try await waitUntil { !context.busy }
         precondition(WorkshopCodexConversation.resumed.last! == historyThread.id && WorkshopCodexConversation.mcp.last == true)
         context.question = "One more"; context.useMCP = false; context.send()
-        try await Task.sleep(nanoseconds: 150_000_000)
+        try await waitUntil { !context.busy }
         precondition(WorkshopCodexConversation.mcp.last == false && context.turns.count == 2)
         context.newConversation()
         precondition(context.conversation == nil && context.historyMessages.isEmpty && context.turns.isEmpty)
         let image = WorkshopContextMaterial(id: UUID(), title: "image", source: "Fixture", date: .now, content: "[图片]", imageData: Data([1]))
         library.materials[image.id] = image
         context.toggle(image); context.question = "What is in the image?"; context.send()
-        try await Task.sleep(nanoseconds: 150_000_000)
+        try await waitUntil { !context.busy }
         precondition(WorkshopCodexConversation.inputs.last![0]["imageCount"] as? Int == 1 && context.turns.last?.attachments.first?.isImage == true)
         print("PASS historical conversation selection/resume, question-only followups, per-call MCP toggle and image attachments")
 
         let text = IslandAISession(id: UUID(), mode: .text, directory: directory)
         text.action = .deduplicate
         text.toggle(first); text.toggle(second)
-        try await Task.sleep(nanoseconds: 50_000_000)
+        try await waitUntil { !text.busy }
         precondition(text.results.count == 1 && text.results[0].output == "second\nother" && text.selected == [second.id])
         precondition(library.materials[first.id]?.content == first.content)
         text.saveResult()
@@ -260,7 +268,7 @@ enum WorkshopContextInput {
         precondition(modelTask.usesModelTask && modelTask.canSend)
         let previousCodexCalls = WorkshopCodexConversation.inputs.count
         modelTask.send()
-        try await Task.sleep(nanoseconds: 150_000_000)
+        try await waitUntil { !modelTask.busy }
         precondition(modelTask.turns.last?.answer == "synthetic model output" && modelTask.turns.last?.isComplete == true)
         precondition(WorkshopCodexConversation.inputs.count == previousCodexCalls)
         modelTask.taskParameters["count"] = "99"
